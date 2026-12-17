@@ -1,1213 +1,402 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vikramakshit | Arcturus // Spider-Verse</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
-        
-        :root {
-            --miles-black: #0a0a0a;
-            --miles-red: #e23636;
-            --miles-dark-red: #8b0000;
-            --miles-bright-red: #ff4444;
-            --comic-yellow: #ffd700;
-            --comic-white: #f0f0f0;
-            --comic-gray: #888888;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        html {
-            scroll-behavior: smooth;
-            background: var(--miles-black);
-        }
-        
-        body {
-            font-family: 'Space Grotesk', sans-serif;
-            background: var(--miles-black);
-            color: var(--comic-white);
-            overflow-x: hidden;
-            line-height: 1.6;
-        }
-        
-        /* DYNAMIC COMIC BACKGROUND */
-        .comic-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            background: 
-                radial-gradient(ellipse at 20% 20%, rgba(226, 54, 54, 0.2) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(255, 68, 68, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 50%, rgba(255, 215, 0, 0.08) 0%, transparent 70%);
-            animation: bgPulse 6s ease-in-out infinite;
-        }
-        
-        @keyframes bgPulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-        }
-        
-        /* BOLD HALFTONE */
-        .halftone {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: radial-gradient(circle at center, var(--miles-red) 2px, transparent 2px);
-            background-size: 10px 10px;
-            opacity: 0.15;
-            pointer-events: none;
-            z-index: 1;
-            animation: halftoneMove 15s linear infinite;
-        }
-        
-        @keyframes halftoneMove {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(10px, 10px); }
-        }
-        
-        /* COMIC BURST RAYS */
-        .burst-rays {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 200vmax;
-            height: 200vmax;
-            transform: translate(-50%, -50%);
-            background: repeating-conic-gradient(
-                from 0deg,
-                transparent 0deg,
-                transparent 6deg,
-                rgba(226, 54, 54, 0.05) 6deg,
-                rgba(226, 54, 54, 0.05) 8deg
-            );
-            animation: burstRotate 50s linear infinite;
-            pointer-events: none;
-            z-index: 0;
-        }
-        
-        @keyframes burstRotate {
-            100% { transform: translate(-50%, -50%) rotate(360deg); }
-        }
-        
-        /* FLOATING MILES IMAGES */
-        .miles-float {
-            position: fixed;
-            pointer-events: none;
-            z-index: 2;
-            filter: drop-shadow(0 0 20px rgba(226, 54, 54, 0.6));
-            animation: floatMiles 8s ease-in-out infinite;
-        }
-        
-        .miles-1 {
-            bottom: 5%;
-            right: 2%;
-            width: 260px;
-            opacity: 0.95;
-            animation-delay: 0s;
-            z-index: 5;
-        }
-        
-        .miles-2 {
-            top: 15%;
-            left: 2%;
-            width: 220px;
-            opacity: 0.85;
-            animation-delay: -4s;
-            z-index: 5;
-        }
-        
-        .miles-3 {
-            bottom: 25%;
-            left: 3%;
-            width: 180px;
-            opacity: 0.75;
-            animation-delay: -2s;
-            z-index: 4;
-        }
-        
-        @keyframes floatMiles {
-            0%, 100% { transform: translateY(0) rotate(-2deg); }
-            50% { transform: translateY(-40px) rotate(2deg); }
-        }
-        
-        /* MOVING SPIDERS */
-        .spider-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 3;
-            overflow: hidden;
-        }
-        
-        .spider {
-            position: absolute;
-            font-size: 1.8rem;
-            opacity: 0.7;
-            animation: spiderCrawl var(--duration) linear infinite;
-            filter: drop-shadow(0 0 8px var(--miles-red));
-        }
-        
-        @keyframes spiderCrawl {
-            0% {
-                transform: translate(var(--start-x), var(--start-y)) rotate(0deg);
-            }
-            25% {
-                transform: translate(calc(var(--start-x) + 80px), calc(var(--start-y) + 40px)) rotate(90deg);
-            }
-            50% {
-                transform: translate(calc(var(--start-x) + 160px), calc(var(--start-y) - 20px)) rotate(180deg);
-            }
-            75% {
-                transform: translate(calc(var(--start-x) + 240px), calc(var(--start-y) + 60px)) rotate(270deg);
-            }
-            100% {
-                transform: translate(calc(var(--start-x) + 320px), var(--start-y)) rotate(360deg);
-            }
-        }
-        
-        /* Glitch Effect */
-        .glitch {
-            position: relative;
-            animation: glitch-skew 3s infinite;
-        }
-        
-        .glitch::before,
-        .glitch::after {
-            content: attr(data-text);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-        
-        .glitch::before {
-            animation: glitch-anim-1 2s infinite linear alternate-reverse;
-            color: var(--comic-yellow);
-            z-index: -1;
-        }
-        
-        .glitch::after {
-            animation: glitch-anim-2 3s infinite linear alternate-reverse;
-            color: var(--miles-red);
-            z-index: -2;
-        }
-        
-        @keyframes glitch-anim-1 {
-            0% { clip-path: inset(20% 0 80% 0); transform: translate(-3px, -3px); }
-            20% { clip-path: inset(60% 0 10% 0); transform: translate(3px, 3px); }
-            40% { clip-path: inset(40% 0 50% 0); transform: translate(-3px, 3px); }
-            60% { clip-path: inset(80% 0 5% 0); transform: translate(3px, -3px); }
-            80% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 3px); }
-            100% { clip-path: inset(30% 0 50% 0); transform: translate(3px, -3px); }
-        }
-        
-        @keyframes glitch-anim-2 {
-            0% { clip-path: inset(15% 0 85% 0); transform: translate(3px, 3px); }
-            20% { clip-path: inset(65% 0 25% 0); transform: translate(-3px, -3px); }
-            40% { clip-path: inset(45% 0 45% 0); transform: translate(3px, -3px); }
-            60% { clip-path: inset(85% 0 10% 0); transform: translate(-3px, 3px); }
-            80% { clip-path: inset(5% 0 75% 0); transform: translate(3px, 3px); }
-            100% { clip-path: inset(35% 0 55% 0); transform: translate(-3px, 3px); }
-        }
-        
-        @keyframes glitch-skew {
-            0% { transform: skew(0deg); }
-            10% { transform: skew(-2deg); }
-            20% { transform: skew(2deg); }
-            30% { transform: skew(0deg); }
-            100% { transform: skew(0deg); }
-        }
-        
-        /* Navigation */
-        nav {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            padding: 1.5rem 3rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 100;
-            background: rgba(10, 10, 10, 0.95);
-            backdrop-filter: blur(10px);
-            border-bottom: 4px solid var(--miles-red);
-            box-shadow: 0 4px 20px rgba(226, 54, 54, 0.4);
-        }
-        
-        .logo {
-            font-family: 'Bangers', cursive;
-            font-size: 2.5rem;
-            color: var(--miles-red);
-            text-shadow: 
-                3px 3px 0 var(--comic-yellow),
-                6px 6px 0 rgba(0,0,0,0.5);
-            letter-spacing: 3px;
-            transform: rotate(-3deg);
-            animation: logoPulse 2s ease-in-out infinite;
-        }
-        
-        @keyframes logoPulse {
-            0%, 100% { text-shadow: 3px 3px 0 var(--comic-yellow), 6px 6px 0 rgba(0,0,0,0.5); }
-            50% { text-shadow: 3px 3px 0 var(--comic-yellow), 6px 6px 0 rgba(226, 54, 54, 0.8); }
-        }
-        
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-        
-        .nav-links a {
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--comic-gray);
-            text-decoration: none;
-            font-size: 0.9rem;
-            position: relative;
-            padding: 0.5rem 1rem;
-            border: 3px solid transparent;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            background: rgba(226, 54, 54, 0.1);
-            font-weight: bold;
-        }
-        
-        .nav-links a:hover {
-            color: var(--miles-black);
-            border-color: var(--miles-red);
-            background: var(--comic-yellow);
-            transform: scale(1.1) rotate(-2deg);
-            box-shadow: 4px 4px 0 var(--miles-red);
-        }
-        
-        /* Hero Section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            padding: 8rem 2rem 4rem;
-            z-index: 10;
-        }
-        
-        .hero-content {
-            text-align: center;
-            z-index: 10;
-            max-width: 900px;
-            position: relative;
-        }
-        
-        .hero-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1rem;
-            color: var(--miles-black);
-            margin-bottom: 1.5rem;
-            display: inline-block;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            animation: flicker 3s infinite;
-            background: var(--comic-yellow);
-            padding: 0.6rem 1.2rem;
-            transform: rotate(-2deg);
-            border: 3px solid var(--miles-red);
-            box-shadow: 4px 4px 0 var(--miles-red);
-            font-weight: bold;
-        }
-        
-        @keyframes flicker {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-            52% { opacity: 0.3; }
-            54% { opacity: 1; }
-        }
-        
-        .hero h1 {
-            font-family: 'Bangers', cursive;
-            font-size: clamp(4rem, 12vw, 8rem);
-            line-height: 1;
-            margin-bottom: 0.5rem;
-            color: var(--comic-white);
-            text-shadow: 
-                4px 4px 0 var(--miles-red),
-                8px 8px 0 var(--miles-dark-red),
-                12px 12px 0 rgba(0,0,0,0.5);
-            transform: rotate(-3deg);
-            letter-spacing: 6px;
-            animation: titleShake 4s ease-in-out infinite;
-        }
-        
-        @keyframes titleShake {
-            0%, 100% { transform: rotate(-3deg); }
-            50% { transform: rotate(-2deg); }
-        }
-        
-        .hero-handle {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.4rem;
-            color: var(--miles-red);
-            margin-bottom: 1.5rem;
-            text-shadow: 0 0 20px rgba(226, 54, 54, 0.8);
-            background: var(--miles-black);
-            padding: 0.6rem 1.2rem;
-            display: inline-block;
-            transform: rotate(2deg);
-            border: 3px solid var(--miles-red);
-            box-shadow: 0 0 20px rgba(226, 54, 54, 0.3);
-            font-weight: bold;
-        }
-        
-        .hero-bio {
-            font-size: 1.25rem;
-            color: var(--comic-gray);
-            max-width: 600px;
-            margin: 0 auto 2rem;
-            line-height: 1.8;
-            background: rgba(10, 10, 10, 0.9);
-            padding: 1.5rem;
-            border-left: 5px solid var(--miles-red);
-            border-right: 5px solid var(--comic-yellow);
-            transform: rotate(-1deg);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        
-        .hero-meta {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 3rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-        }
-        
-        .meta-badge {
-            padding: 0.7rem 1.3rem;
-            background: var(--miles-red);
-            color: var(--comic-white);
-            transform: rotate(var(--rot));
-            border: 3px solid var(--comic-white);
-            box-shadow: 4px 4px 0 var(--comic-yellow);
-            font-weight: bold;
-        }
-        
-        .meta-badge:nth-child(1) { --rot: -3deg; }
-        .meta-badge:nth-child(2) { --rot: 2deg; }
-        .meta-badge:nth-child(3) { --rot: -2deg; }
-        .meta-badge:nth-child(4) { --rot: 3deg; }
-        
-        .hero-cta {
-            display: inline-flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1.2rem 2.5rem;
-            background: var(--miles-red);
-            color: var(--comic-white);
-            text-decoration: none;
-            font-family: 'Bangers', cursive;
-            font-size: 1.5rem;
-            letter-spacing: 3px;
-            border: 4px solid var(--comic-white);
-            transform: rotate(-2deg);
-            transition: all 0.3s;
-            box-shadow: 
-                6px 6px 0 var(--comic-yellow),
-                0 0 30px rgba(226, 54, 54, 0.5);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .hero-cta:hover {
-            transform: rotate(2deg) scale(1.05);
-            box-shadow: 
-                8px 8px 0 var(--miles-red),
-                0 0 40px rgba(255, 215, 0, 0.6);
-            background: var(--comic-yellow);
-            color: var(--miles-black);
-        }
-        
-        /* PROFILE CONTAINER - TUMHARI COMIC PHOTO */
-        .profile-container {
-            position: relative;
-            margin: 2rem auto;
-            width: 320px;
-            height: 320px;
-        }
-        
-        .profile-box {
-            width: 100%;
-            height: 100%;
-            border: 5px solid var(--comic-white);
-            background: var(--miles-black);
-            position: relative;
-            transform: rotate(-3deg);
-            box-shadow: 
-                10px 10px 0 var(--miles-red),
-                20px 20px 0 rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        
-        .profile-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        
-        /* Comic Panels */
-        .panel-section {
-            padding: 6rem 2rem;
-            position: relative;
-            z-index: 10;
-        }
-        
-        .section-title {
-            font-family: 'Bangers', cursive;
-            font-size: clamp(2.5rem, 6vw, 4rem);
-            text-align: center;
-            margin-bottom: 4rem;
-            color: var(--miles-red);
-            text-shadow: 
-                3px 3px 0 var(--comic-yellow),
-                6px 6px 0 var(--miles-dark-red);
-            transform: rotate(-2deg);
-            position: relative;
-            display: inline-block;
-            left: 50%;
-            transform: translateX(-50%) rotate(-2deg);
-            padding: 0.5rem 2rem;
-            background: var(--miles-black);
-            border: 5px solid var(--miles-red);
-            box-shadow: 
-                8px 8px 0 var(--comic-yellow),
-                0 0 40px rgba(226, 54, 54, 0.3);
-        }
-        
-        .comic-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .comic-card {
-            background: var(--miles-black);
-            border: 4px solid var(--comic-white);
-            padding: 2rem;
-            position: relative;
-            transform: rotate(var(--rotation));
-            transition: all 0.3s;
-            box-shadow: 
-                8px 8px 0 var(--miles-red),
-                0 0 20px rgba(0,0,0,0.5);
-        }
-        
-        .comic-card:nth-child(1) { --rotation: -3deg; }
-        .comic-card:nth-child(2) { --rotation: 2deg; }
-        .comic-card:nth-child(3) { --rotation: -2deg; }
-        
-        .comic-card:hover {
-            transform: rotate(0deg) scale(1.05);
-            z-index: 10;
-            box-shadow: 
-                12px 12px 0 var(--comic-yellow),
-                0 0 30px rgba(226, 54, 54, 0.4);
-            border-color: var(--comic-yellow);
-        }
-        
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-            padding-bottom: 1rem;
-            border-bottom: 4px dashed var(--miles-red);
-        }
-        
-        .card-icon {
-            font-size: 2.5rem;
-            filter: drop-shadow(0 0 5px var(--miles-red));
-        }
-        
-        .card-issue {
-            font-family: 'Bangers', cursive;
-            font-size: 1.1rem;
-            color: var(--miles-black);
-            background: var(--comic-yellow);
-            padding: 0.4rem 1rem;
-            transform: rotate(3deg);
-            border: 3px solid var(--miles-black);
-            box-shadow: 2px 2px 0 var(--miles-red);
-        }
-        
-        .card-title {
-            font-family: 'Bangers', cursive;
-            font-size: 2rem;
-            margin-bottom: 1rem;
-            color: var(--comic-white);
-            text-shadow: 
-                3px 3px 0 var(--miles-red),
-                6px 6px 0 rgba(0,0,0,0.5);
-        }
-        
-        .card-content {
-            font-size: 1rem;
-            color: var(--comic-gray);
-            line-height: 1.8;
-        }
-        
-        .tech-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 1.5rem;
-        }
-        
-        .tech-tag {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            padding: 0.5rem 1rem;
-            background: var(--miles-red);
-            color: var(--comic-white);
-            border: 2px solid var(--comic-white);
-            transform: rotate(-1deg);
-            box-shadow: 3px 3px 0 var(--comic-yellow);
-            font-weight: bold;
-        }
-        
-        /* Interests Section */
-        .interests-section {
-            background: repeating-linear-gradient(
-                45deg,
-                var(--miles-black),
-                var(--miles-black) 20px,
-                rgba(226, 54, 54, 0.08) 20px,
-                rgba(226, 54, 54, 0.08) 40px
-            );
-            position: relative;
-        }
-        
-        .interests-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: repeating-linear-gradient(
-                90deg,
-                var(--miles-red),
-                var(--miles-red) 20px,
-                var(--comic-yellow) 20px,
-                var(--comic-yellow) 40px
-            );
-        }
-        
-        .interests-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        
-        .interest-item {
-            background: var(--miles-black);
-            border: 4px solid var(--comic-white);
-            padding: 1.5rem;
-            text-align: center;
-            transform: rotate(var(--tilt));
-            transition: all 0.3s;
-            box-shadow: 
-                6px 6px 0 var(--miles-red),
-                0 0 15px rgba(0,0,0,0.3);
-        }
-        
-        .interest-item:nth-child(1) { --tilt: -3deg; }
-        .interest-item:nth-child(2) { --tilt: 2deg; }
-        .interest-item:nth-child(3) { --tilt: -2deg; }
-        .interest-item:nth-child(4) { --tilt: 3deg; }
-        .interest-item:nth-child(5) { --tilt: -2deg; }
-        .interest-item:nth-child(6) { --tilt: 3deg; }
-        
-        .interest-item:hover {
-            transform: rotate(0deg) scale(1.15);
-            border-color: var(--comic-yellow);
-            box-shadow: 
-                10px 10px 0 var(--comic-yellow),
-                0 0 25px rgba(226, 54, 54, 0.4);
-            z-index: 10;
-            background: var(--miles-dark-red);
-        }
-        
-        .interest-icon {
-            font-size: 3rem;
-            margin-bottom: 0.75rem;
-            filter: drop-shadow(0 0 8px var(--miles-red));
-        }
-        
-        .interest-label {
-            font-family: 'Bangers', cursive;
-            font-size: 1.3rem;
-            color: var(--comic-yellow);
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 0 var(--miles-red);
-        }
-        
-        /* Gaming Section */
-        .gaming-section {
-            background: var(--miles-dark-red);
-            position: relative;
-        }
-        
-        .gaming-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: repeating-linear-gradient(
-                90deg,
-                var(--comic-yellow),
-                var(--comic-yellow) 30px,
-                var(--miles-black) 30px,
-                var(--miles-black) 60px
-            );
-        }
-        
-        .gaming-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-        
-        .game-card {
-            background: var(--miles-black);
-            border: 4px solid var(--comic-white);
-            padding: 1.5rem;
-            text-align: center;
-            transition: all 0.3s;
-            position: relative;
-            overflow: hidden;
-            transform: rotate(var(--tilt));
-            box-shadow: 
-                6px 6px 0 var(--comic-yellow),
-                0 0 15px rgba(0,0,0,0.4);
-        }
-        
-        .game-card:nth-child(odd) { --tilt: -2deg; }
-        .game-card:nth-child(even) { --tilt: 2deg; }
-        
-        .game-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.2), transparent);
-            transition: left 0.6s;
-        }
-        
-        .game-card:hover::before {
-            left: 100%;
-        }
-        
-        .game-card:hover {
-            transform: rotate(0deg) scale(1.1);
-            border-color: var(--comic-yellow);
-            box-shadow: 
-                10px 10px 0 var(--miles-red),
-                0 0 25px rgba(255, 215, 0, 0.3);
-        }
-        
-        .game-icon {
-            font-size: 3rem;
-            margin-bottom: 0.75rem;
-            filter: drop-shadow(0 0 5px var(--comic-yellow));
-        }
-        
-        .game-name {
-            font-family: 'Bangers', cursive;
-            font-size: 1.3rem;
-            color: var(--comic-yellow);
-            margin-bottom: 0.5rem;
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 0 var(--miles-red);
-        }
-        
-        .game-id {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--comic-white);
-            background: var(--miles-red);
-            padding: 0.6rem 1.2rem;
-            border: 2px solid var(--comic-white);
-            display: inline-block;
-            transform: rotate(-1deg);
-            font-weight: bold;
-        }
-        
-        /* Quote Section with Miles Upside Down */
-        .quote-section {
-            padding: 5rem 2rem;
-            text-align: center;
-            background: var(--miles-red);
-            position: relative;
-            border-top: 5px solid var(--comic-yellow);
-            border-bottom: 5px solid var(--comic-yellow);
-            overflow: hidden;
-            min-height: 400px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .quote-section::before {
-            content: '❝';
-            position: absolute;
-            top: -3rem;
-            left: 2rem;
-            font-size: 15rem;
-            color: rgba(0, 0, 0, 0.2);
-            font-family: serif;
-        }
-        
-        .quote-miles {
-            position: absolute;
-            top: 10%;
-            right: 5%;
-            width: 200px;
-            opacity: 0.9;
-            transform: scaleX(-1) rotate(15deg);
-            filter: drop-shadow(0 0 20px rgba(0,0,0,0.5));
-            animation: milesHang 4s ease-in-out infinite;
-            z-index: 1;
-        }
-        
-        @keyframes milesHang {
-            0%, 100% { transform: scaleX(-1) rotate(15deg) translateY(0); }
-            50% { transform: scaleX(-1) rotate(15deg) translateY(-15px); }
-        }
-        
-        .quote-text {
-            font-family: 'Bangers', cursive;
-            font-size: clamp(1.8rem, 4vw, 3rem);
-            color: var(--comic-white);
-            max-width: 700px;
-            margin: 0 auto 1.5rem;
-            text-shadow: 
-                4px 4px 0 var(--miles-black),
-                8px 8px 0 rgba(0,0,0,0.3);
-            position: relative;
-            z-index: 2;
-            transform: rotate(-1deg);
-            line-height: 1.3;
-        }
-        
-        .quote-author {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.2rem;
-            color: var(--comic-yellow);
-            font-weight: bold;
-            position: relative;
-            z-index: 2;
-        }
-        
-        /* Social Section */
-        .social-section {
-            text-align: center;
-            position: relative;
-        }
-        
-        .social-cta {
-            font-size: 1.3rem;
-            color: var(--comic-gray);
-            margin-bottom: 2rem;
-            font-weight: 500;
-        }
-        
-        .social-handle {
-            display: inline-flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1.5rem 3rem;
-            background: var(--miles-red);
-            color: var(--comic-white);
-            text-decoration: none;
-            font-family: 'Bangers', cursive;
-            font-size: 1.8rem;
-            letter-spacing: 3px;
-            border: 4px solid var(--comic-white);
-            transform: rotate(-2deg);
-            transition: all 0.4s;
-            box-shadow: 
-                8px 8px 0 var(--comic-yellow),
-                0 0 40px rgba(226, 54, 54, 0.4);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .social-handle:hover {
-            background: var(--comic-yellow);
-            color: var(--miles-black);
-            transform: rotate(2deg) scale(1.1);
-            box-shadow: 
-                12px 12px 0 var(--miles-red),
-                0 0 50px rgba(255, 215, 0, 0.6);
-        }
-        
-        /* Footer */
-        footer {
-            padding: 3rem 2rem;
-            text-align: center;
-            border-top: 4px solid var(--miles-red);
-            position: relative;
-            z-index: 10;
-            background: var(--miles-black);
-        }
-        
-        .footer-quote {
-            font-family: 'Bangers', cursive;
-            font-size: 1.6rem;
-            color: var(--comic-gray);
-            margin-bottom: 1rem;
-            transform: rotate(-1deg);
-            text-shadow: 2px 2px 0 var(--miles-red);
-        }
-        
-        .footer-credit {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-            color: var(--miles-red);
-            font-weight: bold;
-        }
-        
-        /* Responsive */
-        @media (max-width: 768px) {
-            nav {
-                padding: 1rem;
-                flex-direction: column;
-                gap: 1rem;
-            }
-            
-            .hero h1 {
-                font-size: 3rem;
-            }
-            
-            .profile-container {
-                width: 260px;
-                height: 260px;
-            }
-            
-            .miles-float {
-                display: none;
-            }
-            
-            .quote-miles {
-                width: 120px;
-                opacity: 0.6;
-            }
-            
-            .interests-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            
-            .comic-card, .game-card, .interest-item {
-                transform: none !important;
-            }
-        }
-        
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 14px;
-        }
-        
-        ::-webkit-scrollbar-track {
-            background: var(--miles-black);
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: var(--miles-red);
-            border: 3px solid var(--comic-yellow);
-        }
-    </style>
-<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lily Point-Lines</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style>
 </head>
 <body>
-    <!-- DYNAMIC BACKGROUND -->
-    <div class="comic-bg"></div>
-    <div class="burst-rays"></div>
-    <div class="halftone"></div>
-    
-    <!-- FLOATING MILES IMAGES (TUMHARI UPLOADED PNGs) -->
-    <img src="images\Adobe Express - file (2).png" alt="Miles Crouching" class="miles-float miles-1">
-    <img src="images\Untitled.png" alt="Miles Jumping" class="miles-float miles-2">
-    
-    
-    <!-- MOVING SPIDERS -->
-    <div class="spider-container" id="spiderContainer"></div>
-    
-    <nav>
-        <div class="logo">ARCTURUS_</div>
-        <ul class="nav-links">
-            <li><a href="#origin">ORIGIN</a></li>
-            <li><a href="#interests">TRAITS</a></li>
-            <li><a href="#gaming">LOADOUT</a></li>
-            <li><a href="#connect">SIGNAL</a></li>
-        </ul>
-    </nav>
-    
-    <section class="hero">
-        <div class="hero-content">
-            <span class="hero-label">// MIZORAM_UNIVERSITY // SPIDER-VERSE</span>
-            
-            <!-- TUMHARI COMIC STYLE PHOTO -->
-            <div class="profile-container">
-                <div class="profile-box">
-                    <img src="images\Arcturus11.png" alt="Vikramakshit Comic Style" class="profile-image">
-                </div>
-            </div>
-            
-            <h1 class="glitch" data-text="VIKRAMAKSHIT">VIKRAMAKSHIT</h1>
-            <div class="hero-handle">@be_arcturus</div>
-            <p class="hero-bio">
-                18 y/o Vibe Coder from Mizoram University. B.Tech ECE 1st Year. 
-                Building circuits by day, training neural nets by night. 
-                Always chasing the next adventure.
-            </p>
-            <div class="hero-meta">
-                <span class="meta-badge">⚡ ECE '28</span>
-                <span class="meta-badge">🎮 GAMER</span>
-                <span class="meta-badge">🤖 AI</span>
-                <span class="meta-badge">🎒 TRAVELER</span>
-            </div>
-            <a href="#origin" class="hero-cta">
-                ENTER_MY_VERSE →
-            </a>
-        </div>
-    </section>
-    
-    <section class="panel-section" id="origin">
-        <h2 class="section-title glitch" data-text="ORIGIN_STORY">ORIGIN_STORY</h2>
-        <div class="comic-grid">
-            <div class="comic-card">
-                <div class="card-header">
-                    <span class="card-icon">🎓</span>
-                    <span class="card-issue">ISSUE #001</span>
-                </div>
-                <h3 class="card-title">The University Bite</h3>
-                <p class="card-content">
-                    Got bit by the engineering bug at Mizoram University. 
-                    Freshman year ECE—learning to tame electrons while dreaming in code. 
-                    18 years old and already building my multiverse.
-                </p>
-                <div class="tech-tags">
-                    <span class="tech-tag">B.Tech ECE</span>
-                    <span class="tech-tag">1st Year</span>
-                </div>
-            </div>
-            
-            <div class="comic-card">
-                <div class="card-header">
-                    <span class="card-icon">💻</span>
-                    <span class="card-issue">ISSUE #042</span>
-                </div>
-                <h3 class="card-title">Vibe Coder Mode</h3>
-                <p class="card-content">
-                    No rigid patterns, just pure flow. I code what feels right—
-                    AI experiments, electronic circuits, sci-fi inspired projects. 
-                    The vibe is the architecture.
-                </p>
-                <div class="tech-tags">
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">Arduino</span>
-                    <span class="tech-tag">AI/ML</span>
-                </div>
-            </div>
-            
-            <div class="comic-card">
-                <div class="card-header">
-                    <span class="card-icon">🎒</span>
-                    <span class="card-issue">ISSUE #103</span>
-                </div>
-                <h3 class="card-title">The Wanderlust</h3>
-                <p class="card-content">
-                    Traveling is my debug mode. New places, new perspectives, 
-                    new inspiration. Every journey adds a new dimension to my code. 
-                    Currently exploring Mizoram's hidden trails.
-                </p>
-                <div class="tech-tags">
-                    <span class="tech-tag">Adventure</span>
-                    <span class="tech-tag">Photography</span>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="panel-section interests-section" id="interests">
-        <h2 class="section-title glitch" data-text="TRAITS_&_POWERS">TRAITS_&_POWERS</h2>
-        <div class="interests-grid">
-            <div class="interest-item">
-                <div class="interest-icon">🤖</div>
-                <div class="interest-label">AI/ML</div>
-            </div>
-            <div class="interest-item">
-                <div class="interest-icon">🔌</div>
-                <div class="interest-label">ELECTRONICS</div>
-            </div>
-            <div class="interest-item">
-                <div class="interest-icon">🚀</div>
-                <div class="interest-label">SCI-FI</div>
-            </div>
-            <div class="interest-item">
-                <div class="interest-icon">🎵</div>
-                <div class="interest-label">MUSIC</div>
-            </div>
-            <div class="interest-item">
-                <div class="interest-icon">🎒</div>
-                <div class="interest-label">TRAVEL</div>
-            </div>
-            <div class="interest-item">
-                <div class="interest-icon">⌨️</div>
-                <div class="interest-label">TECH</div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="panel-section gaming-section" id="gaming">
-        <h2 class="section-title glitch" data-text="GAMING_LOADOUT">GAMING_LOADOUT</h2>
-        <div class="gaming-grid">
-            <div class="game-card">
-                <div class="game-icon">⚔️</div>
-                <div class="game-name">CLASH OF CLANS</div>
-                <div class="game-id">#8J2V9L0P</div>
-            </div>
-            <div class="game-card">
-                <div class="game-icon">🔥</div>
-                <div class="game-name">FREE FIRE</div>
-                <div class="game-id">Arcturus_FF</div>
-            </div>
-            <div class="game-card">
-                <div class="game-icon">⭐</div>
-                <div class="game-name">BRAWL STARS</div>
-                <div class="game-id">#9Q8R7S6T</div>
-            </div>
-            <div class="game-card">
-                <div class="game-icon">🎯</div>
-                <div class="game-name">COD MOBILE</div>
-                <div class="game-id">Arcturus_COD</div>
-            </div>
-            <div class="game-card">
-                <div class="game-icon">🧱</div>
-                <div class="game-name">ROBLOX</div>
-                <div class="game-id">@arcturus_rbx</div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="quote-section">
-        <!-- MILES UPSIDE DOWN (TUMHARI UPLOADED IMAGE) -->
-        
-        <p class="quote-text">
-            "What makes you different is what makes you Spider-Man"
-        </p>
-        <p class="quote-author">— Miles Morales</p>
-    </section>
-    
-    <section class="panel-section social-section" id="connect">
-        <h2 class="section-title glitch" data-text="ESTABLISH_LINK">ESTABLISH_LINK</h2>
-        <p class="social-cta">Find me in the digital multiverse</p>
-        <a href="https://instagram.com/be_arcturus" target="_blank" class="social-handle">
-            📸 @be_arcturus
-        </a>
-        <p style="color: var(--comic-gray); font-size: 1rem; max-width: 500px; margin: 2rem auto 0;">
-            Slide into the DMs for collabs, gaming sessions, 
-            or just to talk about the latest sci-fi binge.
-        </p>
-    </section>
-    
-    <footer>
-        <p class="footer-quote">"Anyone can wear the mask"</p>
-        <p class="footer-credit">// Vikramakshit // Arcturus // Spider-Verse // 2026</p>
-    </footer>
-    
-    <script>
-        // GENERATE MOVING SPIDERS
-        const spiderContainer = document.getElementById('spiderContainer');
-        const spiderEmojis = ['🕷️', '🕸️', '🕷️', '🕸️', '🕷️'];
-        
-        for (let i = 0; i < 6; i++) {
-            const spider = document.createElement('div');
-            spider.className = 'spider';
-            spider.textContent = spiderEmojis[i % spiderEmojis.length];
-            spider.style.setProperty('--start-x', (Math.random() * window.innerWidth) + 'px');
-            spider.style.setProperty('--start-y', (Math.random() * window.innerHeight) + 'px');
-            spider.style.setProperty('--duration', (12 + Math.random() * 15) + 's');
-            spider.style.left = '0';
-            spider.style.top = '0';
-            spiderContainer.appendChild(spider);
-        }
-        
-        // RANDOM GLITCH TRIGGERS
-        setInterval(() => {
-            const glitches = document.querySelectorAll('.glitch');
-            const random = glitches[Math.floor(Math.random() * glitches.length)];
-            random.style.animation = 'none';
-            setTimeout(() => {
-                random.style.animation = '';
-            }, 100);
-        }, 3000);
-        
-        // ADD SPIDER ON CLICK
-        document.addEventListener('click', (e) => {
-            const spider = document.createElement('div');
-            spider.textContent = '🕷️';
-            spider.style.position = 'fixed';
-            spider.style.left = e.clientX + 'px';
-            spider.style.top = e.clientY + 'px';
-            spider.style.fontSize = '2rem';
-            spider.style.pointerEvents = 'none';
-            spider.style.zIndex = '9999';
-            spider.style.animation = 'spiderPop 1s ease-out forwards';
-            spider.style.textShadow = '0 0 10px #e23636';
-            spider.style.filter = 'drop-shadow(0 0 5px #e23636)';
-            document.body.appendChild(spider);
-            
-            setTimeout(() => spider.remove(), 1000);
-        });
-        
-        // SPIDER POP ANIMATION
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes spiderPop {
-                0% { transform: scale(0) rotate(0deg); opacity: 1; }
-                50% { transform: scale(1.5) rotate(180deg); }
-                100% { transform: scale(0) rotate(360deg); opacity: 0; }
-            }
-        `;
-        document.head.appendChild(style);
-    </script>
+<canvas id="gl"></canvas>
+<script>
+
+const TAU = Math.PI * 2;
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+
+let _s = 20261110;
+function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
+const rnd = (a, b) => a + rand() * (b - a);
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const LIGHT = norm([-0.35, 0.55, 0.78]);
+
+const PTS = [], HAIR = [], CONN = [];
+const surfSamples = [];               
+function put(arr, p, c, v, seed, flag) { arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag); }
+
+function frame(center, axis) {
+  const Z = norm(axis);
+  let X = cross([0, 1, 0], Z); if (Math.hypot(...X) < 1e-3) X = [1, 0, 0]; X = norm(X);
+  const Y = cross(Z, X);
+  return {
+    pt: p => [center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+    dir: p => [X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+  };
+}
+
+function petalSurface(o) {
+  const N = 140, R = new Float32Array(N + 1), Zt = new Float32Array(N + 1), PH = new Float32Array(N + 1);
+  let r = 0.03 * o.L, z = 0;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, ph = o.phi0 + o.a1 * u + o.a2 * u * u * u;
+    R[i] = r; Zt[i] = z; PH[i] = ph;
+    r += Math.sin(ph) * o.L / N; z += Math.cos(ph) * o.L / N;
+  }
+  const ca = Math.cos(o.az), sa = Math.sin(o.az);
+  const width = u => o.W * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u, 0, 1), 0.78)), 0.72);
+  function pos(u, v) {
+    const uc = clamp(u, 0, 1), f = uc * N, i = Math.min(N - 1, f | 0), t = f - i;
+    const rr = R[i] + (R[i + 1] - R[i]) * t, zz = Zt[i] + (Zt[i + 1] - Zt[i]) * t, ph = PH[i] + (PH[i + 1] - PH[i]) * t;
+    const w = width(uc);
+    const nr = -Math.cos(ph), nz = Math.sin(ph);
+    const tw = o.tw * uc, ct = Math.cos(tw), st = Math.sin(tw);
+    const off = w * (-o.k * v * v
+      + o.ruf * Math.sin(uc * o.fr + o.ph + v * 1.3) * v * v * smooth(0.15, 0.6, uc)
+      + o.ruf * 0.5 * Math.sin(uc * o.fr * 2.3 + o.ph * 2 - v * 2.0) * Math.abs(v) * v * v * uc
+      - 0.10 * Math.exp(-(v * v) / 0.02));
+    const sv = v * w;                      // across
+    const sideAmt = sv * ct - off * st, nAmt = sv * st + off * ct;
+    const rad = rr + nr * nAmt, zloc = zz + nz * nAmt, tang = sideAmt + o.bend * uc * uc * o.L;
+    return [ca * rad - sa * tang, sa * rad + ca * tang, zloc];
+  }
+  function inner(u) { const i = Math.round(clamp(u, 0, 1) * N), ph = PH[i]; return [-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)]; }
+  return { pos, width, inner };
+}
+
+const C = {
+  crimson: [0.82, 0.07, 0.27], pink: [0.95, 0.33, 0.52], pale: [1.0, 0.86, 0.91], deep: [0.46, 0.01, 0.14],
+  nectar: [0.90, 0.82, 0.22], backPink: [0.80, 0.42, 0.55], backGreen: [0.66, 0.70, 0.34],
+  wiltY: [0.88, 0.76, 0.26], wiltP: [0.74, 0.40, 0.50], leafD: [0.10, 0.26, 0.08], leafL: [0.32, 0.52, 0.18],
+};
+
+function addPetal(fr, o, mode, nPts, nHair) {
+  const S = petalSurface(o);
+  const spots = [];
+  if (mode !== 'leaf') for (let i = 0; i < (mode === 'lily' ? 110 : 40); i++)
+    spots.push([0.07 + 0.62 * Math.pow(rand(), 1.25), rnd(-0.8, 0.8), rnd(0.004, 0.011) * o.L]);
+  for (let i = 0; i < nPts; i++) {
+    const u = Math.pow(rand(), 0.85), v = rnd(-1, 1), av = Math.abs(v);
+    const P = S.pos(u, v), e = 0.004;
+    const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
+    let nl = norm(cross([Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]], [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]));
+    const ni = S.inner(u); if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) nl = [-nl[0], -nl[1], -nl[2]];
+    let n = fr.dir(nl);
+    const W = fr.pt(P);
+    let front = n[2] > 0; if (!front) n = [-n[0], -n[1], -n[2]];
+    let c;
+    if (mode === 'leaf') {
+      c = mix3(C.leafD, C.leafL, 0.25 + 0.5 * rand() * u); if (av < 0.06) c = mix3(c, C.leafL, 0.6);
+    } else if (mode === 'wilt') {
+      c = mix3(C.wiltY, C.wiltP, smooth(0.25, 0.9, av) * 0.8 + 0.15 * Math.sin(u * 9 + v * 3));
+      c = mix3(c, C.pale, smooth(0.86, 1, av) * 0.8);
+    } else if (front) {
+      c = mix3(C.crimson, C.pink, smooth(0.3, 0.85, av));
+      if (av < 0.12 && u > 0.25) c = mix3(c, C.deep, 0.35 * (1 - av / 0.12));
+      c = mix3(c, C.pale, Math.max(smooth(0.8, 1.0, av), smooth(0.86, 1, u) * 0.6));
+      const nect = (1 - smooth(0.12, 0.5, u)) * (1 - smooth(0.08, 0.3 + 0.2 * (1 - u), av));
+      c = mix3(c, C.nectar, nect);
+    } else {
+      c = mix3(C.backPink, C.backGreen, (1 - smooth(0.0, 0.35, av)) * 0.75);
+      c = mix3(c, C.pale, smooth(0.8, 1, av) * 0.7);
+    }
+    if (mode !== 'leaf' && (front || mode === 'wilt')) {
+      const w = S.width(u);
+      for (let s = 0; s < spots.length; s++) {
+        const sp = spots[s], du = (u - sp[0]) * o.L, dv = (v - sp[1]) * w;
+        if (du * du * 0.5 + dv * dv < sp[2] * sp[2]) { c = mix3(c, C.deep, mode === 'lily' ? 0.9 : 0.5); break; }
+      }
+    }
+    const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+    let sh = (0.36 + 0.8 * diff) * (0.55 + 0.45 * smooth(0, 0.3, u)) * (0.84 + 0.3 * rand());
+    if (rand() < 0.04) sh *= 1.5;                     // sparkle grains
+    c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+    put(PTS, W, c, [0, 0, 0], rand(), 0);
+    if (i % 14 === 0) surfSamples.push(W);
+  }
+  for (let i = 0; i < nHair; i++) {
+    const u = 0.06 + 0.94 * Math.pow(rand(), 0.8), v = rand() < 0.5 ? -1 : 1;
+    const P = S.pos(u, v), Q = S.pos(Math.min(1.02, u + 0.03 * rnd(-1, 2)), v * 1.3);
+    let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
+    d = norm([d[0] + rnd(-.45, .45), d[1] + rnd(-.45, .45), d[2] + rnd(-.45, .45)]);
+    const len = o.L * rnd(0.025, 0.075) * (rand() < 0.08 ? 2.2 : 1) * (mode === 'leaf' ? 0.6 : 1);
+    const W = fr.pt(P), V = fr.dir(d).map(x => x * len);
+    const base = mode === 'leaf' ? [0.45, 0.6, 0.3] : mode === 'wilt' ? [0.95, 0.88, 0.6] : [0.97, 0.8, 0.86];
+    const tip = mode === 'leaf' ? [0.7, 0.8, 0.55] : [1, 0.95, 0.96];
+    const seed = rand();
+    put(HAIR, W, base, V, seed, 0); put(HAIR, W, tip, V, seed, 1);
+  }
+}
+
+function petalOpts(L, az, inner, droop) {
+  return {
+    L: L * rnd(0.9, 1.06), W: L * (inner ? rnd(0.2, 0.235) : rnd(0.15, 0.18)), az,
+    phi0: droop ? rnd(0.05, 0.25) : rnd(0.7, 0.9),
+    a1: droop ? rnd(0.3, 0.7) : rnd(0.9, 1.25),
+    a2: droop ? rnd(0.2, 1.2) : rnd(1.2, 2.3),
+    tw: rnd(-1.0, 1.0), bend: rnd(-0.18, 0.18), k: rnd(0.22, 0.4),
+    ruf: rnd(0.16, 0.3), fr: rnd(16, 26), ph: rnd(0, TAU),
+  };
+}
+
+function addStamens(fr, L) {
+  const base = rnd(0, TAU);
+  for (let i = 0; i < 7; i++) {
+    const pist = i === 6, a = pist ? rnd(0, TAU) : base + i * TAU / 6 + rnd(-.25, .25);
+    const len = L * (pist ? 0.78 : rnd(0.55, 0.68)), spread = pist ? 0.12 : rnd(0.28, 0.42);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const at = t => { const r = spread * len * t * t, z = len * t * (1 - 0.15 * t); return [ca * r, sa * r, z]; };
+    for (let k = 0; k < 520; k++) {
+      const t = rand(), p = at(t), j = 0.007 * L;
+      const c = pist ? [0.72, 0.8, 0.42] : mix3([0.80, 0.86, 0.36], [0.97, 0.80, 0.2], t);
+      const sh = rnd(0.7, 1.15);
+      put(PTS, fr.pt([p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j)]), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    }
+    const tip = at(1), t0 = at(0.96), ax = norm([tip[0] - t0[0], tip[1] - t0[1], tip[2] - t0[2]]);
+    const side = norm(cross(ax, [ca, sa, 0.3]));
+    for (let k = 0; k < (pist ? 160 : 420); k++) {     // anther / stigma
+      const s = rnd(-1, 1), th = rnd(0, TAU), rr = (pist ? 0.022 : 0.02) * L * Math.sqrt(1 - s * s);
+      const along = pist ? ax : side, o2 = cross(along, pist ? side : ax), hl = (pist ? 0.02 : 0.075) * L;
+      const p = [0, 1, 2].map(q => tip[q] + along[q] * s * hl + (o2[q] * Math.cos(th) + (pist ? side[q] : ax[q]) * Math.sin(th)) * rr);
+      const c = pist ? [0.45, 0.5, 0.22] : mix3([0.55, 0.2, 0.05], [0.9, 0.5, 0.15], rand());
+      put(PTS, fr.pt(p), c, [0, 0, 0], rand(), 0);
+    }
+  }
+}
+
+function addLily(center, axis, L, opts = {}) {
+  const fr = frame(center, axis), base = rnd(0, TAU), droop = !!opts.wilt;
+  const n = opts.n || 15000;
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) {
+    const az = base + i * TAU / 3 + (k ? TAU / 6 : 0) + rnd(-.12, .12);
+    addPetal(fr, petalOpts(L, az, k === 1, droop), droop ? 'wilt' : 'lily', k ? n : n * 0.8 | 0, droop ? 400 : 700);
+  }
+  if (!droop) addStamens(fr, L);
+}
+
+function addLeaf(origin, axis, az, L) {
+  const fr = frame(origin, axis);
+  addPetal(fr, { L, W: L * 0.13, az, phi0: rnd(0.9, 1.3), a1: rnd(0.2, 0.6), a2: rnd(0, 0.5), tw: rnd(-.5, .5), bend: rnd(-.1, .1), k: 0.5, ruf: 0.05, fr: 9, ph: rnd(0, TAU) }, 'leaf', 6500, 160);
+}
+
+function addBud(center, axis, L) {
+  const fr = frame(center, axis);
+  for (let i = 0; i < 9000; i++) {
+    const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
+    const rad = 0.17 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.8) * (1 + 0.1 * rib);
+    const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
+    let n = fr.dir(norm([Math.cos(th), Math.sin(th), 0.25 - s * 0.5])); if (n[2] < 0) n = n.map(x => -x);
+    let c = mix3([0.28, 0.46, 0.14], [0.88, 0.84, 0.3], smooth(0.05, 0.55, s));
+    if (rib < -0.75) c = mix3(c, [0.3, 0.4, 0.1], 0.6);
+    const sh = (0.3 + 0.8 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
+    put(PTS, p, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+    if (i % 14 === 0) surfSamples.push(p);
+    if (i % 22 === 0) {
+      const d = fr.dir(norm([Math.cos(th) + rnd(-.4, .4), Math.sin(th) + rnd(-.4, .4), rnd(-.3, .5)])).map(x => x * L * rnd(0.02, 0.05));
+      const seed = rand(); put(HAIR, p, [0.9, 0.88, 0.5], d, seed, 0); put(HAIR, p, [1, 1, 0.85], d, seed, 1);
+    }
+  }
+}
+
+function addStem(a, ctrl, b, rad) {
+  for (let i = 0; i < 4200; i++) {
+    const t = rand(), m = 1 - t, th = rnd(0, TAU);
+    const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
+    const n = [Math.cos(th), 0, Math.sin(th)];
+    const p = [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad];
+    const sh = (0.25 + 0.75 * Math.max(0, n[0] * LIGHT[0] + Math.abs(n[2]) * LIGHT[2])) * rnd(0.8, 1.15);
+    put(PTS, p, [0.22 * sh, 0.42 * sh, 0.13 * sh], [0, 0, 0], rand(), 0);
+    if (i % 40 === 0) surfSamples.push(p);
+  }
+}
+
+function buildScene() {
+  const root = [0.12, -2.5, -0.35];
+  const F = [
+    { c: [-0.52, 0.80, 0.00], a: [-0.72, 0.28, 0.63], L: 1.15 },
+    { c: [0.52, 0.18, 0.28], a: [0.30, 0.02, 0.95], L: 1.2 },
+    { c: [-0.60, -0.85, 0.12], a: [-0.42, -0.5, 0.75], L: 1.18 },
+  ];
+  const wilt = { c: [0.78, -0.8, -0.1], a: [0.22, -0.95, 0.2], L: 0.95 };
+  const bud = { c: [0.34, 1.2, -0.3], a: [0.25, 0.95, 0.15], L: 0.72 };
+  for (const f of [...F, wilt, bud]) {
+    const ax = norm(f.a), back = [f.c[0] - ax[0] * 0.7, f.c[1] - ax[1] * 0.7 - 0.3, f.c[2] - ax[2] * 0.7];
+    addStem(f.c, back, root, 0.032);
+  }
+  addLeaf([0.05, 0.75, -0.3], [0.2, 0.9, 0.3], 0.3, 0.9);
+  addLeaf([0.1, -0.2, -0.3], [-0.1, 0.9, 0.3], 2.6, 0.85);
+  addLeaf([0.2, -0.5, -0.35], [0.5, 0.7, 0.3], 0.0, 0.95);
+  addLeaf([0.1, -1.4, -0.3], [-0.5, 0.6, 0.4], 3.3, 0.8);
+  addLeaf([0.55, 0.9, -0.4], [0.6, 0.6, 0.2], 0.4, 0.7);
+  addBud(bud.c, bud.a, bud.L);
+  addLily(wilt.c, wilt.a, wilt.L, { wilt: true, n: 9000 });
+  for (const f of F) addLily(f.c, f.a, f.L);
+
+  const bins = new Map(), bh = 0.022;
+  surfSamples.forEach((p, i) => { const k = Math.floor(p[1] / bh); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(i); });
+  let made = 0, guard = 0;
+  while (made < 6000 && guard++ < 200000) {
+    const a = surfSamples[rand() * surfSamples.length | 0];
+    const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1); if (!row) continue;
+    const b = surfSamples[row[rand() * row.length | 0]], dx = Math.abs(a[0] - b[0]);
+    if (dx < 0.25 || dx > 1.3) continue;
+    const z = Math.min(a[2], b[2]) - rnd(0.2, 0.5), g = rnd(0.3, 0.9);
+    const col = [g, g * 0.95, g * 0.93];
+    put(CONN, [a[0], a[1], z], col, [0, 0, 0], rand(), 0);
+    put(CONN, [b[0], b[1], z], col, [0, 0, 0], rand(), 0);
+    made++;
+  }
+}
+buildScene();
+
+const VS = `
+attribute vec3 aPos, aCol, aVec; attribute vec2 aSF;
+uniform mat3 uR; uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair;
+varying vec4 vC;
+vec3 flow(vec3 p, float t){
+  return vec3(
+    sin(p.y*1.9 + t*0.55) + 0.6*sin(p.z*3.1 + p.x*1.3 + t*0.37),
+    sin(p.x*2.2 + t*0.47 + 1.7) + 0.6*sin(p.z*2.7 - t*0.41 + p.y*0.9),
+    sin(p.x*2.9 + p.y*1.1 + t*0.43) + 0.6*sin(p.y*2.5 - t*0.52));
+}
+void main(){
+  float s = aSF.x, tip = aSF.y;
+  vec3 p = aPos;
+  p += 0.045 * flow(p, uT);                                   // slow breathing wobble
+  p += 0.012 * flow(p*3.7 + 4.0, uT*1.9);                     // finer ripple over the surface
+  p += 0.0035 * vec3(sin(uT*2.3 + s*90.0), cos(uT*2.9 + s*70.0), sin(uT*1.7 + s*50.0));  // grain shimmer
+  vec3 hv = aVec * uHair * (0.7 + 0.5*sin(uT*1.4 + s*40.0));
+  hv += length(aVec) * 0.4 * vec3(sin(uT*2.1 + s*61.0), cos(uT*1.7 + s*47.0), sin(uT*1.3 + s*29.0));
+  p += tip * hv;
+  vec3 q = uR * p;
+  float w = 6.0 - q.z;
+  gl_Position = vec4(q.x*uF/uAsp, (q.y + 0.22)*uF, (-q.z*0.15 - uBias)*w, w);
+  gl_PointSize = uPs * 6.0 / w;
+  vC = vec4(aCol, uAlpha * (1.0 - 0.45*tip));
+}`;
+const FS = `precision mediump float; varying vec4 vC; void main(){ gl_FragColor = vC; }`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+const loc = {}; for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
+const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair']) U[n] = gl.getUniformLocation(prog, n);
+
+function buf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 11 }; }
+const B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN) };
+function bind(o) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, o.b); const S = 44;
+  gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
+  gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, S, 12);
+  gl.enableVertexAttribArray(loc.aVec); gl.vertexAttribPointer(loc.aVec, 3, gl.FLOAT, false, S, 24);
+  gl.enableVertexAttribArray(loc.aSF); gl.vertexAttribPointer(loc.aSF, 2, gl.FLOAT, false, S, 36);
+}
+
+let W, H, DPR;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR;
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize); resize();
+
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener('pointermove', e => { mouse.tx = e.clientX / W * 2 - 1; mouse.ty = e.clientY / H * 2 - 1; });
+let paused = false, t = 0, last = performance.now();
+addEventListener('keydown', e => { if (e.key === ' ') { paused = !paused; e.preventDefault(); } });
+
+function frameLoop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!paused) t += dt;
+  mouse.x += (mouse.tx - mouse.x) * 0.05; mouse.y += (mouse.ty - mouse.y) * 0.05;
+  const ay = Math.sin(t * 0.23) * 0.10 + mouse.x * 0.28, ax = Math.sin(t * 0.17 + 1) * 0.04 + mouse.y * 0.16;
+  const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+  // R = Rx * Ry  (column-major)
+  const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+  const asp = cv.width / cv.height;
+  gl.depthMask(true);   // must be on, or the depth buffer is never cleared
+  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.uniformMatrix3fv(U.uR, false, R);
+  gl.uniform1f(U.uT, t); gl.uniform1f(U.uAsp, asp);
+  gl.uniform1f(U.uF, Math.min(6 / 2.0, 6 * asp / 1.8));
+  gl.uniform1f(U.uPs, Math.max(1.6, Math.min(cv.height, cv.width * 1.2) / 900 * 2.5));
+  gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
+
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.uniform1f(U.uAlpha, 1); gl.uniform1f(U.uBias, 0);
+  bind(B.pts); gl.drawArrays(gl.POINTS, 0, B.pts.n);
+
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.uniform1f(U.uAlpha, 0.2);
+  bind(B.conn); gl.drawArrays(gl.LINES, 0, B.conn.n);
+  gl.uniform1f(U.uAlpha, 0.7); gl.uniform1f(U.uBias, 0.004);
+  bind(B.hair); gl.drawArrays(gl.LINES, 0, B.hair.n);
+  requestAnimationFrame(frameLoop);
+}
+requestAnimationFrame(frameLoop);
+</script>
+<script>
+// ===== CHANGE THESE =====
+const PHOTO = "yoshi2.jpeg"
+const LETTER = "My love,\n\nI wanted to give you flowers,\nbut ordinary ones fade in a few days.\n\nSo I kept one here for you,\none that only blooms when you touch it.";
+const FINAL = ["These flowers are beautiful.", "But look behind them…", "that one is my favourite."];
+// ========================
+(() => {
+  document.title = 'A letter for you';
+  document.head.insertAdjacentHTML('beforeend', `<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet"><style>
+  #photo{position:fixed;inset:-40px;background:center/cover no-repeat;filter:blur(16px) brightness(.55);mix-blend-mode:screen;opacity:0;transition:opacity 4s 2s,filter 2s;pointer-events:none}
+  #cover{position:fixed;inset:0;background:#000;transition:opacity 3s;pointer-events:none}
+  .bloom #cover{opacity:0} .bloom #photo{opacity:.75} .bloom.peek #photo{filter:blur(5px) brightness(.7)}
+  #ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:28px;font:500 27px/1.35 Caveat,cursive;color:#ffe3ea;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .bloom #ui{justify-content:flex-end;pointer-events:none;text-shadow:0 0 12px #000,0 0 4px #000}
+  #ui button{font:700 26px Caveat,cursive;color:#fff;background:#8f1238;border:0;border-radius:40px;padding:12px 34px;cursor:pointer;touch-action:none}
+  #ui #env{width:min(280px,75vw);aspect-ratio:3/2;position:relative;background:#f3d9df;border-radius:8px;padding:0;overflow:hidden}
+  #env:before{content:"";position:absolute;inset:0 0 38% 0;background:#e6b9c5;clip-path:polygon(0 0,100% 0,50% 100%)}
+  #env span{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#a3123f;font-size:28px;line-height:54px}
+  #paper{width:min(440px,100%);min-height:260px;box-sizing:border-box;background:#fbeef0;color:#4a0d20;border-radius:6px;padding:26px;text-align:left;white-space:pre-wrap}
+  #bar{width:180px;height:4px;background:#3a1420}#bar i{display:block;height:100%;width:0;background:#ff6f95}
+  </style>`);
+  document.body.insertAdjacentHTML('beforeend', '<div id="cover"></div><div id="photo"></div><div id="ui" aria-live="polite"></div>');
+  const ui = document.getElementById('ui'), root = document.body.classList;
+  document.getElementById('photo').style.backgroundImage = 'url("' + PHOTO + '")';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  ui.innerHTML = '<div>Someone sent you a letter</div><button id="env" aria-label="Open the letter"><span>♥</span></button><div>Tap to open</div>';
+  document.getElementById('env').onclick = async () => {
+    ui.innerHTML = '<div id="paper"></div><button hidden>Show me the flower</button>';
+    const p = ui.firstChild, b = ui.lastChild;
+    for (let i = 1; i <= LETTER.length; i++) { p.textContent = LETTER.slice(0, i); await wait(/[.\n]/.test(LETTER[i - 1]) ? 260 : 45); }
+    b.hidden = false; b.onclick = hold;
+  };
+  function hold() {
+    ui.innerHTML = '<div>Make a wish,<br>then press and hold.</div><button>Hold to bloom</button><div id="bar"><i></i></div>';
+    const b = ui.querySelector('button'), fill = ui.querySelector('#bar i');
+    let down = false, v = 0, prev = performance.now();
+    b.onpointerdown = () => down = true;
+    b.onpointerup = b.onpointercancel = b.onpointerleave = () => down = false;
+    b.onkeydown = e => { if (e.key === 'Enter') down = true; }; b.onkeyup = () => down = false;
+    b.oncontextmenu = e => e.preventDefault();
+    (function step(now) {
+      const d = Math.max(0, Math.min(50, now - prev)); prev = now;
+      v = Math.max(0, Math.min(1, v + (down ? d / 2500 : -d / 1200)));
+      fill.style.width = v * 100 + '%';
+      if (v >= 1) bloom(); else requestAnimationFrame(step);
+    })(prev);
+  }
+  async function bloom() {
+    root.add('bloom'); ui.innerHTML = '';
+    await wait(4500);
+    for (const line of FINAL) { ui.textContent = line; await wait(3200); }
+    ui.innerHTML = '<div>I love you.<br>Touch and hold to see my favourite one clearly.</div>';
+    addEventListener('pointerdown', () => root.add('peek'));
+    for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => root.remove('peek'));
+  }
+})();
+</script>
 </body>
 </html>
