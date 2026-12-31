@@ -43,6 +43,21 @@ footer{margin:60px 0 30px;font:2rem 'Great Vibes',cursive;color:var(--rose)}
 #view{animation:in 1s ease}
 @keyframes in{from{opacity:0;transform:translateY(40px)}}
 @media (prefers-reduced-motion:reduce){#view{animation:none}canvas{display:none}}
+/* ===== MOBILE ===== */
+@media (max-width:600px){
+  body{font-size:1.05rem}
+  main{padding:24px 14px 50px}
+  h1{font-size:clamp(2.8rem,14vw,4rem)}
+  h2{font-size:2.4rem;margin:44px 0 18px}
+  .glass{padding:24px 18px}
+  input{-webkit-appearance:none;appearance:none;display:block;min-height:48px}
+  .photo{width:min(190px,60vw);margin:18px auto 34px}
+  .photo p{font-size:1.6rem}
+  .paper{rotate:0deg;padding:38px 20px 24px}
+  .paper::before{inset:8px}
+  .dear,.sign{font-size:1.7rem}
+  #text{max-height:55vh;max-height:55dvh;overflow-y:auto;font-size:1.05rem;line-height:1.7;margin:12px 0;padding-right:8px}
+}
 </style>
 </head>
 <body>
