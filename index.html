@@ -1,1188 +1,138 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>For Tanu 💕</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Great+Vibes&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A letter, just for you</title>
+<meta name="claude:search" content="A dark rose-themed letter website where a person enters their date of birth to open a New Year letter with their photo, blurred behind the page. Has falling petals, a paper letter and a surprise envelope.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,300;1,400&family=Great+Vibes&family=Jost:wght@300;400&display=swap" rel="stylesheet">
 <style>
-:root{
-  --rose:#e8a0b4;
-  --rose-deep:#c9607a;
-  --rose-bright:#f07098;
-  --blush:#f7e0e8;
-  --dark:#120810;
-  --dark2:#1e0d18;
-  --glass:rgba(255,255,255,0.055);
-  --glassbrd:rgba(255,200,220,0.16);
-  --glassbrd2:rgba(255,180,210,0.28);
-  --glow:0 0 40px rgba(232,100,140,0.22);
-  --glow2:0 0 80px rgba(232,100,140,0.35);
-  --ff-display:'Great Vibes',cursive;
-  --ff-serif:'Cormorant Garamond',serif;
-  --ff-sans:'Jost',sans-serif;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);font-family:var(--ff-serif);}
-::selection{background:rgba(232,100,140,0.35);color:#fff}
-
-/* ── BG ── */
-#bg{
-  position:fixed;inset:0;z-index:0;
-  width:100%;height:100%;object-fit:cover;
-  filter:blur(1px) brightness(0.65) saturate(1.2);
-  transform:scale(1.05);
-}
-#bg-grad{
-  position:fixed;inset:0;z-index:1;
-  background:
-    radial-gradient(ellipse 80% 60% at 20% 30%,rgba(200,60,120,0.14) 0%,transparent 60%),
-    radial-gradient(ellipse 60% 80% at 80% 70%,rgba(150,40,100,0.12) 0%,transparent 60%),
-    linear-gradient(160deg,rgba(18,8,16,0.70) 0%,rgba(18,8,16,0.55) 100%);
-}
-
-/* ── CANVAS ── */
-#petal-canvas{position:fixed;inset:0;z-index:2;pointer-events:none;}
-
-/* ── SCENES ── */
-.scene{
-  position:fixed;inset:0;z-index:10;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  padding:clamp(14px,4.5vw,40px);
-  opacity:0;
-  pointer-events:none;
-  transition:opacity 0.55s cubic-bezier(.4,0,.2,1), transform 0.55s cubic-bezier(.4,0,.2,1);
-  transform:translateY(24px) scale(0.97);
-  overflow:hidden;
-  will-change:opacity,transform;
-}
-.scene.active{opacity:1;pointer-events:all;transform:translateY(0) scale(1);}
-.scene.exit{opacity:0;transform:translateY(-24px) scale(0.97);pointer-events:none;}
-
-/* ── PROGRESS ── */
-#progress{
-  position:fixed;top:16px;left:50%;transform:translateX(-50%);
-  z-index:50;display:flex;gap:8px;align-items:center;
-}
-.pdot{
-  border-radius:50%;background:rgba(255,255,255,0.15);
-  transition:all 0.45s cubic-bezier(.4,0,.2,1);
-  width:6px;height:6px;
-}
-.pdot.done{background:rgba(255,200,220,0.45);width:6px;height:6px;}
-.pdot.current{background:var(--rose-bright);transform:scale(1.5);box-shadow:0 0 8px rgba(240,112,152,0.7);}
-
-/* ── MUSIC WIDGET ── */
-#music-widget{
-  position:fixed;bottom:18px;right:14px;z-index:100;
-  background:rgba(18,8,16,0.88);
-  border:1px solid var(--glassbrd2);
-  border-radius:22px;padding:14px 18px;
-  display:none;flex-direction:column;gap:10px;
-  min-width:215px;
-  box-shadow:0 16px 48px rgba(0,0,0,0.5),0 0 0 1px rgba(232,100,140,0.08),var(--glow);
-  backdrop-filter:blur(20px);
-}
-#music-widget.visible{display:flex;}
-.mw-header{display:flex;align-items:center;gap:9px;}
-.mw-note{font-size:18px;display:inline-block;animation:noteswing 2s ease-in-out infinite;}
-@keyframes noteswing{0%,100%{transform:rotate(-12deg) scale(1);}50%{transform:rotate(12deg) scale(1.15);}}
-.mw-title{font-family:var(--ff-display);font-size:17px;color:var(--rose);flex:1;letter-spacing:.02em;}
-.mw-close{background:none;border:none;font-size:15px;cursor:pointer;color:rgba(255,180,210,0.3);transition:color .2s,transform .2s;line-height:1;}
-.mw-close:hover{color:var(--rose);transform:scale(1.2);}
-.mw-hint{font-size:10.5px;color:rgba(255,180,210,0.3);font-family:var(--ff-sans);letter-spacing:.06em;}
-.mw-controls{display:flex;align-items:center;gap:10px;}
-.mw-btn{
-  background:linear-gradient(135deg,var(--rose-deep),#9a3058);
-  color:#fff;border:none;border-radius:50%;
-  width:36px;height:36px;font-size:15px;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 18px rgba(201,96,122,0.45);
-  transition:transform .18s,box-shadow .18s;
-  flex-shrink:0;
-}
-.mw-btn:active{transform:scale(0.88);}
-.mw-btn:hover{box-shadow:0 6px 28px rgba(201,96,122,0.65);}
-#vol-slider{flex:1;accent-color:var(--rose-bright);height:4px;cursor:pointer;}
-
-/* ── GLASS CARD ── */
-.glass{
-  background:rgba(255,255,255,0.055);
-  backdrop-filter:blur(28px);
-  -webkit-backdrop-filter:blur(28px);
-  border:1px solid var(--glassbrd);
-  border-radius:clamp(18px,5vw,30px);
-  box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,0.08);
-  position:relative;
-}
-.glass::before{
-  content:'';position:absolute;inset:0;border-radius:inherit;
-  background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,transparent 60%);
-  pointer-events:none;
-}
-
-/* ── BUTTON ── */
-.btn-primary{
-  background:linear-gradient(135deg,#d06080,var(--rose-deep),#9a3058);
-  color:#fff;border:none;border-radius:50px;
-  padding:clamp(13px,3.5vw,17px) clamp(36px,9.5vw,60px);
-  font-family:var(--ff-display);font-size:clamp(18px,5vw,25px);
-  cursor:pointer;letter-spacing:.04em;
-  box-shadow:0 6px 32px rgba(201,96,122,0.5),0 1px 0 rgba(255,255,255,0.12) inset;
-  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;
-  min-width:160px;text-align:center;
-  position:relative;overflow:hidden;
-}
-.btn-primary::after{
-  content:'';position:absolute;inset:0;
-  background:radial-gradient(circle at 50% 0%,rgba(255,255,255,0.12),transparent 70%);
-  pointer-events:none;
-}
-.btn-primary:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 12px 44px rgba(201,96,122,0.65);}
-.btn-primary:active{transform:scale(0.94);}
-
-/* ── TYPE ── */
-.eyebrow{
-  font-family:var(--ff-sans);font-size:clamp(.58rem,.85vw,.7rem);
-  letter-spacing:.38em;text-transform:uppercase;
-  color:var(--rose);display:block;margin-bottom:10px;
-  opacity:.75;
-}
-.display-title{
-  font-family:var(--ff-display);font-size:clamp(3rem,9.5vw,6.5rem);
-  color:#fff;line-height:1;
-  text-shadow:0 0 80px rgba(240,112,152,0.25),0 2px 40px rgba(0,0,0,0.4);
-}
-.serif-sub{
-  font-family:var(--ff-serif);font-style:italic;
-  font-size:clamp(1rem,2.8vw,1.22rem);
-  color:rgba(255,220,235,0.52);line-height:1.85;
-}
-
-/* ══ LOADER ══ */
-#loader{
-  position:fixed;inset:0;background:var(--dark);z-index:99000;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  transition:opacity .8s,visibility .8s;gap:0;
-}
-#loader.hide{opacity:0;visibility:hidden;}
-.l-ring{
-  width:64px;height:64px;border-radius:50%;
-  border:2px solid rgba(232,100,140,0.1);
-  border-top-color:var(--rose-bright);
-  animation:lspin 1s linear infinite;
-  margin-bottom:22px;
-}
-@keyframes lspin{to{transform:rotate(360deg);}}
-.l-heart{
-  position:absolute;font-size:22px;
-  animation:lhb .9s ease-in-out infinite alternate;
-}
-@keyframes lhb{from{transform:scale(.85);}to{transform:scale(1.15);}}
-.l-text{font-family:var(--ff-display);font-size:1.9rem;color:rgba(232,160,180,.7);margin-bottom:20px;}
-.l-bar-wrap{width:180px;height:1.5px;background:rgba(255,200,220,0.08);border-radius:4px;overflow:hidden;}
-.l-bar{height:100%;background:linear-gradient(90deg,var(--rose-deep),var(--rose-bright));border-radius:4px;width:0;}
-
-/* ══════════════════════
-   SCENE 1 — PASSWORD
-══════════════════════ */
-#scene1{gap:clamp(14px,3.5vw,22px);}
-.s1-card{padding:clamp(28px,7vw,54px) clamp(24px,6vw,46px);text-align:center;max-width:400px;width:100%;}
-.s1-greeting{
-  font-family:var(--ff-display);
-  font-size:clamp(42px,13vw,72px);
-  color:#fff;line-height:1;margin-bottom:4px;
-  text-shadow:0 0 60px rgba(240,112,152,0.45),0 2px 30px rgba(0,0,0,0.4);
-}
-.s1-sub{
-  font-family:var(--ff-serif);font-style:italic;
-  font-size:clamp(13px,3.5vw,16px);
-  color:rgba(255,200,220,0.55);margin:10px 0 26px;line-height:1.75;
-}
-.pw-wrap{position:relative;margin-bottom:10px;}
-.pw-input{
-  width:100%;padding:15px 22px 15px 50px;
-  border:1px solid rgba(232,160,180,0.2);border-radius:50px;
-  font-size:clamp(14px,3.8vw,17px);color:rgba(255,220,235,0.9);
-  background:rgba(255,255,255,0.04);
-  font-family:var(--ff-sans);font-weight:300;outline:none;text-align:center;
-  letter-spacing:.07em;
-  transition:border-color .3s,box-shadow .3s,background .3s;
-  backdrop-filter:blur(12px);
-}
-.pw-input::placeholder{color:rgba(255,200,220,0.22);letter-spacing:.04em;}
-.pw-input:focus{
-  border-color:rgba(240,112,152,0.5);
-  box-shadow:0 0 0 3px rgba(201,96,122,0.14),var(--glow);
-  background:rgba(255,255,255,0.07);
-}
-.pw-heart{
-  position:absolute;left:17px;top:50%;transform:translateY(-50%);
-  font-size:19px;animation:pwhb 1.8s ease-in-out infinite;
-}
-@keyframes pwhb{0%,100%{transform:translateY(-50%) scale(1);}50%{transform:translateY(-50%) scale(1.3);filter:drop-shadow(0 0 6px rgba(240,100,140,0.7));}}
-.pw-hint{font-size:clamp(10px,2.7vw,12px);color:rgba(255,200,220,0.22);font-family:var(--ff-sans);letter-spacing:.07em;margin-bottom:20px;}
-.pw-error{
-  font-size:clamp(11px,3vw,13px);color:#f09098;
-  background:rgba(220,80,100,0.1);
-  border:1px solid rgba(220,80,100,0.18);
-  border-radius:14px;padding:10px 16px;margin-bottom:14px;
-  display:none;font-family:var(--ff-sans);font-weight:300;
-}
-.pw-error.show{display:block;}
-
-/* ══════════════════════
-   SCENE 2 — PHOTO
-══════════════════════ */
-
-#scene2{
-  gap:clamp(14px,4vw,24px);
-}
-
-.photo-frame{
-  width:clamp(195px,65vw,285px);
-  height:clamp(235px,77vw,345px);
-  border-radius:24px;
-  overflow:hidden;
-  flex-shrink:0;
-  position:relative;
-
-  box-shadow:
-    0 24px 64px rgba(0,0,0,0.65),
-    0 0 0 1px rgba(232,160,180,0.18),
-    0 0 60px rgba(232,100,140,0.2);
-}
-
-.photo-frame img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
-  position:relative;
-  z-index:1;
-}
-
-/* TEMPORARILY DISABLED */
-.photo-mask{
-  display:none;
-}
-
-.photo-glow{
-  position:absolute;
-  inset:-6px;
-  border-radius:30px;
-
-  border:1.5px solid rgba(232,160,180,0.35);
-
-  box-shadow:
-    0 0 50px rgba(232,100,140,0.35),
-    inset 0 0 30px rgba(232,100,140,0.05);
-
-  pointer-events:none;
-  z-index:2;
-
-  animation:gring 3s ease-in-out infinite;
-}
-
-@keyframes gring{
-  0%,100%{
-    box-shadow:
-      0 0 40px rgba(232,100,140,0.3),
-      inset 0 0 20px rgba(232,100,140,0.04);
-  }
-
-  50%{
-    box-shadow:
-      0 0 70px rgba(232,100,140,0.5),
-      inset 0 0 40px rgba(232,100,140,0.08);
-  }
-}
-
-.s2-caption{
-  font-family:var(--ff-display);
-  font-size:clamp(18px,5.5vw,28px);
-
-  color:rgba(255,200,220,0.75);
-
-  text-align:center;
-
-  text-shadow:
-    0 2px 20px rgba(0,0,0,0.5);
-}
-
-/* ══════════════════════
-   SCENE 3 — STORY
-══════════════════════ */
-#scene3{gap:clamp(12px,3.5vw,20px);}
-.s3-card{padding:clamp(22px,6vw,42px);max-width:490px;width:100%;max-height:66vh;overflow-y:auto;}
-.s3-card::-webkit-scrollbar{width:3px;}
-.s3-card::-webkit-scrollbar-thumb{background:rgba(201,96,122,0.4);border-radius:3px;}
-.s3-head{text-align:center;margin-bottom:18px;}
-.typewriter-text{
-  font-family:var(--ff-serif);font-style:italic;
-  font-size:clamp(13.5px,3.4vw,16.5px);
-  color:rgba(255,210,228,0.62);line-height:1.95;
-  min-height:100px;
-}
-.cursor-blink{
-  display:inline-block;width:2px;height:.95em;
-  background:var(--rose-bright);
-  animation:blink .75s step-end infinite;
-  vertical-align:text-bottom;margin-left:2px;
-  box-shadow:0 0 6px rgba(240,112,152,0.8);
-}
-@keyframes blink{50%{opacity:0;}}
-
-/* ══════════════════════
-   SCENE 4 — WHY CARDS
-══════════════════════ */
-#scene4{gap:clamp(12px,3.5vw,18px);}
-.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2.5vw,14px);max-width:460px;width:100%;}
-.why-card{
-  background:rgba(255,255,255,0.048);
-  backdrop-filter:blur(18px);
-  border:1px solid var(--glassbrd);
-  border-radius:20px;
-  padding:clamp(14px,3.8vw,22px) clamp(11px,3vw,17px);
-  text-align:center;
-  box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,0.06);
-  opacity:0;transform:translateY(28px) scale(0.94);
-  transition:opacity .5s cubic-bezier(.34,1.3,.64,1),transform .5s cubic-bezier(.34,1.3,.64,1),box-shadow .28s;
-  position:relative;overflow:hidden;cursor:default;
-}
-.why-card::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 65% 10%,rgba(232,160,180,0.07),transparent 65%);pointer-events:none;}
-.why-card.appear{opacity:1;transform:translateY(0) scale(1);}
-.why-card:active{transform:scale(0.96);}
-.why-icon{font-size:clamp(26px,7vw,36px);margin-bottom:8px;display:block;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
-.why-card:hover .why-icon,.why-card:active .why-icon{transform:scale(1.25) rotate(-5deg);}
-.why-label{font-family:var(--ff-serif);font-size:clamp(12px,3.2vw,15px);color:rgba(255,200,220,0.88);font-weight:600;margin-bottom:5px;line-height:1.2;}
-.why-desc{font-size:clamp(10px,2.5vw,12px);color:rgba(255,180,210,0.4);font-family:var(--ff-sans);line-height:1.55;font-weight:300;}
-
-/* ══════════════════════
-   SCENE 5 — GALLERY
-══════════════════════ */
-#scene5{gap:clamp(10px,2.8vw,16px);}
-.gallery-wrap{
-  position:relative;
-  width:clamp(205px,72vw,298px);height:clamp(245px,85vw,358px);
-  touch-action:pan-y;flex-shrink:0;
-}
-.gallery-img{
-  position:absolute;inset:0;border-radius:22px;overflow:hidden;
-  box-shadow:0 22px 60px rgba(0,0,0,0.6),0 0 0 1px rgba(232,160,180,0.14),0 0 50px rgba(232,100,140,0.15);
-  opacity:0;transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1);
-  transform:scale(0.94) translateY(10px);
-}
-.gallery-img.active{opacity:1;transform:scale(1) translateY(0);}
-.gallery-img img{width:100%;height:100%;object-fit:cover;display:block;}
-.gallery-caption{
-  font-family:var(--ff-display);font-size:clamp(16px,4.5vw,23px);
-  color:rgba(255,220,235,0.8);text-align:center;min-height:30px;
-  text-shadow:0 2px 16px rgba(0,0,0,0.5);
-  transition:opacity .35s ease,transform .35s ease;
-}
-.gallery-caption.fade{opacity:0;transform:translateY(5px);}
-.gallery-dots{display:flex;gap:9px;align-items:center;}
-.dot{
-  border-radius:50%;background:rgba(255,255,255,0.15);
-  transition:all .3s cubic-bezier(.34,1.56,.64,1);
-  cursor:pointer;width:7px;height:7px;
-}
-.dot.active{background:var(--rose-bright);transform:scale(1.45);box-shadow:0 0 8px rgba(240,112,152,0.6);}
-.gallery-arrows{display:flex;gap:16px;}
-.garrow{
-  background:rgba(255,255,255,0.06);border:1px solid var(--glassbrd);
-  border-radius:50%;width:42px;height:42px;font-size:20px;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;
-  color:rgba(255,200,220,0.65);
-  transition:background .2s,transform .18s cubic-bezier(.34,1.56,.64,1),color .2s,box-shadow .2s;
-  backdrop-filter:blur(10px);
-  -webkit-tap-highlight-color:transparent;
-}
-.garrow:hover{background:rgba(232,100,140,0.12);color:#fff;box-shadow:0 0 20px rgba(232,100,140,0.25);}
-.garrow:active{transform:scale(0.85);}
-
-/* ══════════════════════
-   SCENE 6 — FAQ
-══════════════════════ */
-#scene6{gap:clamp(10px,2.8vw,16px);justify-content:flex-start;padding-top:clamp(50px,14vw,80px);}
-.faq-list{display:flex;flex-direction:column;gap:8px;max-width:490px;width:100%;max-height:65vh;overflow-y:auto;padding:2px;}
-.faq-list::-webkit-scrollbar{width:3px;}
-.faq-list::-webkit-scrollbar-thumb{background:rgba(201,96,122,0.35);border-radius:3px;}
-.faq-item{
-  background:rgba(255,255,255,0.048);
-  backdrop-filter:blur(16px);
-  border:1px solid var(--glassbrd);
-  border-radius:16px;overflow:hidden;
-  transition:border-color .25s,box-shadow .25s;
-}
-.faq-item.open{border-color:rgba(232,160,180,0.28);box-shadow:var(--glow);}
-.faq-q{
-  display:flex;align-items:center;padding:13px 16px;cursor:pointer;gap:11px;
-  -webkit-tap-highlight-color:transparent;
-  transition:background .2s;
-}
-.faq-q:active{background:rgba(232,100,140,0.06);}
-.faq-q-text{font-family:var(--ff-serif);font-style:italic;font-size:clamp(12px,3.2vw,14.5px);color:rgba(255,200,220,0.78);flex:1;line-height:1.4;}
-.faq-chevron{font-size:13px;color:var(--rose);transition:transform .35s cubic-bezier(.34,1.3,.64,1);flex-shrink:0;opacity:.7;}
-.faq-item.open .faq-chevron{transform:rotate(180deg);opacity:1;}
-.faq-a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1);}
-.faq-item.open .faq-a{max-height:1000px;}
-.faq-item{flex-shrink:0;}
-.faq-list{min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y;}
-.faq-a-inner{padding:0 16px 15px;font-size:clamp(11px,3vw,13px);color:rgba(255,190,215,0.42);line-height:1.8;font-family:var(--ff-sans);font-weight:300;}
-
-/* ══════════════════════
-   SCENE 7 — LETTER
-══════════════════════ */
-#scene7{gap:clamp(12px,3.5vw,20px);}
-.envelope-outer{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
-.envelope{
-  width:clamp(160px,50vw,220px);height:clamp(105px,32vw,145px);
-  background:linear-gradient(145deg,rgba(50,20,38,0.95),rgba(30,10,22,0.98));
-  border:1px solid rgba(232,160,180,0.2);border-radius:10px;
-  position:relative;overflow:hidden;
-  box-shadow:0 18px 54px rgba(0,0,0,0.55),var(--glow);
-  transition:transform .28s cubic-bezier(.34,1.3,.64,1),box-shadow .28s;
-}
-.envelope-outer:hover .envelope{transform:scale(1.05) translateY(-3px);box-shadow:0 24px 64px rgba(0,0,0,0.6),var(--glow2);}
-.envelope-outer:active .envelope{transform:scale(0.97);}
-.env-flap{
-  position:absolute;top:0;left:0;right:0;height:56%;
-  clip-path:polygon(0 0,50% 100%,100% 0);
-  background:linear-gradient(180deg,rgba(200,80,110,0.5),rgba(160,55,90,0.35));
-  transform-origin:top;transition:transform .7s cubic-bezier(.4,0,.2,1);
-}
-.envelope-outer.open .env-flap{transform:rotateX(-180deg);}
-.env-shine{
-  position:absolute;top:0;left:0;right:0;bottom:0;
-  background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,transparent 50%);
-  pointer-events:none;
-}
-.env-heart{
-  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
-  font-size:22px;animation:pwhb 2s ease-in-out infinite;
-  filter:drop-shadow(0 0 8px rgba(240,100,140,0.5));
-}
-.env-lines{position:absolute;inset:50% 16px 0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 0;}
-.env-line{height:2px;border-radius:2px;background:rgba(255,180,210,0.12);}
-.env-hint{font-family:var(--ff-display);font-size:clamp(14px,4vw,18px);color:rgba(255,200,220,0.38);}
-.letter-wrap{max-width:450px;width:90vw;max-height:60vh;overflow-y:auto;display:none;}
-.letter-wrap.show{display:block;}
-.letter-wrap::-webkit-scrollbar{width:3px;}
-.letter-wrap::-webkit-scrollbar-thumb{background:rgba(201,96,122,0.35);border-radius:3px;}
-.letter-paper{
-  background:linear-gradient(150deg,#fffaf6,#fff5f0);
-  border-radius:6px;
-  padding:clamp(22px,6vw,40px) clamp(18px,5.5vw,34px);
-  color:var(--ink,#3a1f2e);
-  box-shadow:0 32px 72px rgba(0,0,0,0.5),0 0 0 1px rgba(201,96,122,0.1);
-  position:relative;
-}
-.letter-paper::before{content:'';position:absolute;inset:14px;border:1px solid rgba(201,96,122,0.08);border-radius:2px;pointer-events:none;}
-.letter-dear{font-family:var(--ff-display);font-size:clamp(20px,5.5vw,30px);color:#c9607a;display:block;margin-bottom:16px;}
-.letter-body{font-family:var(--ff-serif);font-size:clamp(13px,3.4vw,15.5px);line-height:2.05;color:#42202e;}
-.letter-body p{margin-bottom:14px;}
-.letter-sign{font-family:var(--ff-display);font-size:clamp(18px,5vw,26px);color:#c9607a;display:block;margin-top:20px;}
-
-/* ══════════════════════
-   SCENE 8 — PROPOSAL
-══════════════════════ */
-#scene8{gap:clamp(14px,4vw,26px);}
-.proposal-card{padding:clamp(28px,7.5vw,56px) clamp(22px,6vw,46px);text-align:center;max-width:410px;width:92%;}
-.proposal-ring{
-  font-size:clamp(40px,12vw,68px);margin-bottom:12px;display:block;
-  animation:ringpulse 2.5s ease-in-out infinite;
-  filter:drop-shadow(0 0 20px rgba(240,100,140,0.45));
-}
-@keyframes ringpulse{0%,100%{transform:scale(1) rotate(-5deg);}50%{transform:scale(1.12) rotate(5deg);filter:drop-shadow(0 0 35px rgba(240,100,140,0.7));}}
-.proposal-title{
-  font-family:var(--ff-display);font-size:clamp(2rem,8.5vw,3.5rem);
-  color:#fff;margin-bottom:10px;line-height:1.1;
-  text-shadow:0 0 60px rgba(240,112,152,0.45),0 2px 30px rgba(0,0,0,0.4);
-}
-.proposal-sub{
-  font-family:var(--ff-serif);font-style:italic;
-  font-size:clamp(12px,3.2vw,15px);
-  color:rgba(255,200,220,0.45);margin-bottom:clamp(20px,5.5vw,34px);
-  line-height:1.65;
-}
-.proposal-btns{display:flex;gap:clamp(12px,4vw,26px);justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
-.btn-yes{
-  background:linear-gradient(135deg,#d06080,var(--rose-deep),#9a3058);
-  color:#fff;border:none;border-radius:50px;
-  padding:clamp(14px,3.8vw,18px) clamp(38px,10vw,60px);
-  font-family:var(--ff-display);font-size:clamp(20px,5.8vw,28px);
-  cursor:pointer;
-  box-shadow:0 8px 36px rgba(201,96,122,0.55),0 1px 0 rgba(255,255,255,0.12) inset;
-  transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;
-  min-width:120px;position:relative;overflow:hidden;
-  -webkit-tap-highlight-color:transparent;
-}
-.btn-yes::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,0.14),transparent 70%);pointer-events:none;}
-.btn-yes:hover{transform:scale(1.1);box-shadow:0 16px 48px rgba(201,96,122,0.7);}
-.btn-yes:active{transform:scale(0.93);}
-.btn-no{
-  background:rgba(255,255,255,0.05);color:rgba(255,180,210,0.45);
-  border:1px solid rgba(232,160,180,0.18);border-radius:50px;
-  padding:clamp(12px,3.2vw,15px) clamp(28px,7.5vw,46px);
-  font-family:var(--ff-display);font-size:clamp(17px,4.5vw,22px);
-  cursor:pointer;transition:transform .2s;
-  min-width:100px;backdrop-filter:blur(10px);
-  -webkit-tap-highlight-color:transparent;
-  position:relative;
-}
-.no-msg{
-  font-family:var(--ff-serif);font-style:italic;
-  font-size:clamp(13px,3.5vw,16px);
-  color:rgba(232,160,180,0.6);min-height:28px;text-align:center;
-}
-
-/* ══ CELEBRATION ══ */
-#celebration{
-  position:fixed;inset:0;z-index:300;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(ellipse at 50% 40%,rgba(35,10,25,0.45),rgba(18,5,14,0.65));
-  opacity:0;pointer-events:none;transition:opacity .6s;
-  gap:14px;text-align:center;padding:clamp(24px,6vw,48px);
-}
-#celebration.show{opacity:1;pointer-events:all;}
-.celeb-emoji{font-size:clamp(48px,14vw,80px);animation:bounce .6s ease infinite alternate;filter:drop-shadow(0 0 20px rgba(240,100,140,0.6));}
-@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-10px);}}
-.celeb-title{
-  font-family:var(--ff-display);font-size:clamp(2.8rem,8.5vw,5rem);
-  color:#fff;text-shadow:0 0 60px rgba(240,112,152,0.55),0 2px 30px rgba(0,0,0,0.4);
-}
-.celeb-msgs{display:flex;flex-direction:column;gap:9px;}
-.celeb-msg{
-  font-family:var(--ff-serif);font-style:italic;
-  font-size:clamp(14px,4vw,20px);
-  color:rgba(255,200,220,0.65);
-  opacity:0;transform:translateY(16px);
-}
-.celeb-msg.appear{opacity:1;transform:translateY(0);transition:opacity .65s ease,transform .65s cubic-bezier(.34,1.3,.64,1);}
-#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:301;}
-
-/* ══ ANIMATIONS ══ */
-@keyframes floatup{0%{opacity:1;transform:translateY(0) scale(1) rotate(var(--r,0deg));}100%{opacity:0;transform:translateY(-80px) scale(0.5) rotate(var(--r2,10deg));}}
-.sparkle-dot{position:fixed;pointer-events:none;z-index:150;animation:floatup 1.3s ease forwards;}
-.fw-spark{position:fixed;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:200;animation:fwfly var(--t,1s) ease-out forwards;}
-@keyframes fwfly{0%{transform:translate(0,0);opacity:1;}100%{transform:translate(var(--dx,0),var(--dy,0));opacity:0;}}
-
-/* ── ripple ── */
-.ripple{
-  position:absolute;border-radius:50%;
-  background:rgba(232,160,180,0.25);
-  transform:scale(0);animation:rippleout .6s ease forwards;
-  pointer-events:none;
-}
-@keyframes rippleout{to{transform:scale(4);opacity:0;}}
-
-/* ── MOBILE ── */
-@media(max-width:380px){
-  .cards-grid{gap:7px;}
-  .proposal-btns{flex-direction:column;align-items:center;}
-  .btn-yes,.btn-no{min-width:180px;}
-}
-@media(max-height:660px){
-  #scene6{padding-top:32px;}
-  .faq-list{max-height:56vh;}
-}
+:root{color-scheme:dark;--rose:#e8a0b4;--deep:#c9607a;--bg:#1a0d15;--cream:#fffaf8;--ink:#3a1f2e;--glass:rgba(255,255,255,.07);--edge:rgba(255,200,220,.2);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg) radial-gradient(ellipse at 50% 0,#c9607a33,transparent 60%);color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:1.2rem;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
+#bg{position:fixed;inset:-40px;background:center/cover no-repeat;filter:blur(16px) brightness(.45);opacity:0;transition:opacity 1.2s}
+main{max-width:720px;margin:0 auto;padding:40px 20px 70px;text-align:center;position:relative;z-index:3}
+h1,h2{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.15}
+h1{font-size:clamp(3.6rem,15vw,6.5rem);text-shadow:0 0 60px #e8a0b455}
+h2{font-size:clamp(2.6rem,9vw,4rem);margin:70px 0 24px;color:var(--rose)}
+.sub{font-style:italic;opacity:.7;line-height:1.8}
+#gate{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:28px;padding:32px 24px;backdrop-filter:blur(16px);box-shadow:0 20px 60px #0006;max-width:440px;width:100%;margin:0 auto}
+label,.small{font:400 .78rem Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rose)}
+input{width:100%;margin:14px 0;padding:13px 18px;border-radius:50px;border:1px solid var(--edge);background:var(--glass);color:#fff;font:1rem Jost,sans-serif;text-align:center}
+button{cursor:pointer;font:400 .8rem Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;border:0;border-radius:50px;padding:15px 34px;color:#fff;background:linear-gradient(135deg,var(--deep),#a03d58);box-shadow:0 4px 30px #c9607a66;transition:transform .25s}
+button:hover{transform:translateY(-3px)}
+input:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#msg{min-height:1.6em;margin-top:14px;font-style:italic}
+.photo{width:240px;margin:24px auto 40px;background:var(--cream);color:var(--ink);padding:12px 12px 6px;rotate:-3deg;box-shadow:0 20px 50px #0008}
+.pic{aspect-ratio:1;display:grid;place-items:center;font-size:5rem;background:#f7e0e8;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.photo p{font:2rem 'Great Vibes',cursive}
+.paper{position:relative;background:linear-gradient(135deg,#fff9f5,#fff4f0);color:var(--ink);text-align:left;padding:56px clamp(24px,7vw,56px) 44px;border-radius:4px;box-shadow:0 40px 80px #0007;rotate:-.6deg}
+.paper::before{content:"";position:absolute;inset:16px;border:1px solid #c9607a33;pointer-events:none}
+.wax{position:absolute;top:-22px;left:50%;translate:-50%;font-size:2.4rem}
+.dear,.sign{font:2rem 'Great Vibes',cursive;color:var(--deep)}
+#text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;margin:18px 0}
+.sign{text-align:right}
+.env{font-size:6rem;background:none;box-shadow:none;padding:10px;letter-spacing:0}
+#secret{margin:16px auto 0}
+footer{margin:60px 0 30px;font:2rem 'Great Vibes',cursive;color:var(--rose)}
+[hidden]{display:none!important}
+#view{animation:in 1s ease}
+@keyframes in{from{opacity:0;transform:translateY(40px)}}
+@media (prefers-reduced-motion:reduce){#view{animation:none}canvas{display:none}}
 </style>
 </head>
 <body>
-
-<!-- LOADER -->
-<div id="loader">
-  <div style="position:relative;width:64px;height:64px;margin-bottom:22px">
-    <div class="l-ring"></div>
-    <span class="l-heart" style="top:50%;left:50%;transform:translate(-50%,-50%)">💕</span>
+<div id="bg" aria-hidden="true"></div>
+<canvas id="petals"></canvas>
+<main>
+<section id="gate">
+  <h1>Just for you</h1>
+  <p class="sub">A New Year letter is waiting for you. Your date of birth is the key.</p>
+  <div class="glass">
+    <label for="dob">Your date of birth</label>
+    <input type="date" id="dob">
+    <button id="open">💌 Open my letter</button>
+    <p id="msg" role="status"></p>
   </div>
-  <div class="l-text">Loading…</div>
-  <div class="l-bar-wrap"><div class="l-bar" id="lbar"></div></div>
-</div>
-
-<!-- BG -->
-<video id="bg" autoplay muted loop playsinline poster="Niyati5.jpeg">
-  <source src="Tanu10.mp4" type="video/mp4">
-</video>
-<div id="bg-grad"></div>
-<canvas id="petal-canvas"></canvas>
-
-<!-- PROGRESS -->
-<div id="progress">
-  <div class="pdot current" id="p0"></div>
-  <div class="pdot" id="p1"></div>
-  <div class="pdot" id="p2"></div>
-  <div class="pdot" id="p3"></div>
-  <div class="pdot" id="p4"></div>
-  <div class="pdot" id="p5"></div>
-  <div class="pdot" id="p6"></div>
-  <div class="pdot" id="p7"></div>
-</div>
-
-<!-- MUSIC WIDGET -->
-<div id="music-widget">
-  <div class="mw-header">
-    <span class="mw-note">🎵</span>
-    <span class="mw-title">Music is playing</span>
-    <button class="mw-close" onclick="document.getElementById('music-widget').classList.remove('visible')">✕</button>
-  </div>
-  <span class="mw-hint">Reduce volume or mute anytime 💕</span>
-  <div class="mw-controls">
-    <button class="mw-btn" id="mute-btn" onclick="toggleMute()">🔊</button>
-    <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.92" oninput="setVolume(this.value)">
-  </div>
-</div>
-
-<!-- ════ SCENE 1: PASSWORD ════ -->
-<div class="scene active" id="scene1">
-  <div class="glass s1-card">
-    <div class="s1-greeting">Hey Tanuu.. 💕</div>
-    <p class="s1-sub">Before we begin this little journey…<br>can you prove it's really you? 🥺</p>
-    <div class="pw-wrap">
-      <span class="pw-heart">💗</span>
-      <input class="pw-input" id="pw-input" type="text" placeholder="Your special date…"
-        oninput="clearPwError()" onkeydown="if(event.key==='Enter')checkPassword()">
-    </div>
-    <p class="pw-hint">Hint: When were you born?</p>
-    <div class="pw-error" id="pw-error"></div>
-    <button class="btn-primary" onclick="checkPassword();addRipple(event,this)">Let me in 💕</button>
-  </div>
-</div>
-
-<!-- ════ SCENE 2: PHOTO REVEAL ════ -->
-<div class="scene" id="scene2">
-  <div class="photo-frame">
-    <img src="Tanu1.jpeg" alt="">
-    <div class="photo-mask"></div>
-    <div class="photo-glow"></div>
-  </div>
-  <p class="s2-caption">✨ This one's for you ✨</p>
-  <button class="btn-primary" id="s2-btn" style="opacity:0;pointer-events:none" onclick="goTo(3);addRipple(event,this)">Continue 🌸</button>
-</div>
-
-<!-- ════ SCENE 3: HOW WE MET ════ -->
-<div class="scene" id="scene3">
-  <div class="glass s3-card">
-    <div class="s3-head">
-      <span class="eyebrow">The Beginning</span>
-      <div class="display-title" style="font-size:clamp(2.2rem,7.5vw,4rem)">How it all began 🌸</div>
-    </div>
-    <div class="typewriter-text" id="typewriter-text"><span class="cursor-blink"></span></div>
-  </div>
-  <button class="btn-primary" id="s3-btn" style="opacity:0;pointer-events:none" onclick="goTo(4);addRipple(event,this)">Next chapter 💕</button>
-</div>
-
-<!-- ════ SCENE 4: WHY YOU'RE DIFFERENT ════ -->
-<div class="scene" id="scene4">
-  <div style="text-align:center;flex-shrink:0">
-    <span class="eyebrow">Just a few reasons</span>
-    <div class="display-title" style="font-size:clamp(2rem,7.5vw,3.8rem)">Why you're different 💫</div>
-  </div>
-  <div class="cards-grid" id="why-cards"></div>
-  <button class="btn-primary" id="s4-btn" style="opacity:0;pointer-events:none" onclick="goTo(5);addRipple(event,this)">Keep going 🌹</button>
-</div>
-
-<!-- ════ SCENE 5: GALLERY ════ -->
-<div class="scene" id="scene5">
-  <div style="text-align:center;flex-shrink:0">
-    <span class="eyebrow">Our Memories</span>
-    <div class="display-title" style="font-size:clamp(2rem,7vw,3.5rem)">Some favourite moments 📸</div>
-  </div>
-  <div class="gallery-wrap" id="gallery-wrap">
-    <div class="gallery-img active" id="gi0"><img src="Tanu2.jpeg" alt=""><div class="photo-glow" style="border-radius:24px;inset:-4px"></div></div>
-    <div class="gallery-img" id="gi1"><img src="Tanu3.jpeg" alt=""><div class="photo-glow" style="border-radius:24px;inset:-4px"></div></div>
-    <div class="gallery-img" id="gi2"><img src="Tanu4.jpeg" alt=""><div class="photo-glow" style="border-radius:24px;inset:-4px"></div></div>
-    <div class="gallery-img" id="gi3"><img src="Tanu5.jpeg" alt=""><div class="photo-glow" style="border-radius:24px;inset:-4px"></div></div>
-  </div>
-  <div class="gallery-caption" id="gallery-caption">This smile 💕</div>
-  <div class="gallery-dots" id="gallery-dots">
-    <div class="dot active" onclick="galGoTo(0)"></div>
-    <div class="dot" onclick="galGoTo(1)"></div>
-    <div class="dot" onclick="galGoTo(2)"></div>
-    <div class="dot" onclick="galGoTo(3)"></div>
-  </div>
-  <div class="gallery-arrows">
-    <button class="garrow" onclick="galPrev()">‹</button>
-    <button class="garrow" onclick="galNext()">›</button>
-  </div>
-  <button class="btn-primary" onclick="goTo(6);addRipple(event,this)">Next 💌</button>
-</div>
-
-<!-- ════ SCENE 6: FAQ ════ -->
-<div class="scene" id="scene6">
-  <div style="text-align:center;flex-shrink:0">
-    <span class="eyebrow">Before you decide…</span>
-    <div class="display-title" style="font-size:clamp(1.9rem,6.5vw,3.5rem)">A few answers 🌷</div>
-  </div>
-  <div class="faq-list" id="faq-list"></div>
-  <button class="btn-primary" onclick="goTo(7);addRipple(event,this)" style="flex-shrink:0">I'm ready 💌</button>
-</div>
-
-<!-- ════ SCENE 7: LETTER ════ -->
-<div class="scene" id="scene7">
-  <div style="text-align:center;flex-shrink:0">
-    <span class="eyebrow">Written from the heart</span>
-    <div class="display-title" style="font-size:clamp(2rem,7vw,3.5rem)">Something I wrote 💌</div>
-  </div>
-  <div class="envelope-outer" id="envelope-outer" onclick="openLetter()">
-    <div class="envelope">
-      <div class="env-flap"></div>
-      <div class="env-shine"></div>
-      <div class="env-lines">
-        <div class="env-line"></div>
-        <div class="env-line" style="width:75%"></div>
-        <div class="env-line" style="width:55%"></div>
-      </div>
-      <div class="env-heart">💌</div>
-    </div>
-    <span class="env-hint">Tap to open 💕</span>
-  </div>
-  <div class="letter-wrap" id="letter-wrap">
-    <div class="letter-paper">
-      <span class="letter-dear">My Dearest Tanuu..💕,</span>
-      <div class="letter-body" id="letter-body"></div>
-      <span class="letter-sign">Forever &amp; Always 🌹</span>
-    </div>
-  </div>
-  <button class="btn-primary" id="s7-btn" style="opacity:0;pointer-events:none;flex-shrink:0" onclick="goTo(8);addRipple(event,this)">One last thing… 💖</button>
-</div>
-
-<!-- ════ SCENE 8: PROPOSAL ════ -->
-<div class="scene" id="scene8">
-  <div class="glass proposal-card">
-    <span class="proposal-ring">💍</span>
-    <div class="proposal-title">Will you be my girlfriend? 💕</div>
-    <p class="proposal-sub">I promise it'll be an adventure worth saying yes to 🌸</p>
-    <div class="proposal-btns">
-      <button class="btn-yes" onclick="sayYes()">YES 💕</button>
-      <button class="btn-no" id="btn-no" onmouseover="runAway()" ontouchstart="runAway()">NO 🙈</button>
-    </div>
-    <p class="no-msg" id="no-msg"></p>
-  </div>
-</div>
-
-<!-- CELEBRATION -->
-<div id="celebration">
-  <canvas id="confetti-canvas"></canvas>
-  <div class="celeb-emoji">💖</div>
-  <div class="celeb-title">She said YES! 🥹</div>
-  <div class="celeb-msgs">
-    <div class="celeb-msg" id="cm0">Thank you ❤️</div>
-    <div class="celeb-msg" id="cm1">You just made someone very happy 🥹</div>
-    <div class="celeb-msg" id="cm2">This means the world to me 💕</div>
-    <div class="celeb-msg" id="cm3">I promise to make you smile every single day 🌸</div>
-  </div>
-  <div style="font-size:clamp(28px,8vw,50px);margin-top:8px;filter:drop-shadow(0 0 15px rgba(240,100,140,0.5))">😭❤️💕🥹✨🌸</div>
-</div>
-
-<audio id="bg-music" loop>
-  <source src="Tanu.mp3" type="audio/mpeg">
-</audio>
-
+</section>
+<section id="view" hidden>
+  <h1 id="title"></h1>
+  <div class="photo"><div class="pic" id="pic"></div><p id="cap"></p></div>
+  <article class="paper">
+    <div class="wax" aria-hidden="true">🌹</div>
+    <p class="dear" id="dear"></p>
+    <p id="text"></p>
+    <p class="sign" id="sign"></p>
+  </article>
+  <h2>One more thing</h2>
+  <button class="env" id="env" aria-label="Open the surprise">💌</button>
+  <p class="small">Tap the envelope</p>
+  <p class="glass" id="secret" hidden></p>
+  <h2>Happy New Year 2027 ✨</h2>
+  <p class="glass">May this year be gentle with you and generous with joy. May you laugh more, worry less and get closer to everything you dream of. I’m so glad to have you in my life, and I can’t wait to make new memories with you.</p>
+  <footer>Made with love, just for you 🌸</footer>
+  <button id="back">Close letter</button>
+</section>
+</main>
 <script>
-(function(){
-"use strict";
-
-/* ══ LOADER ══ */
-var lbar=document.getElementById('lbar'),lw=0;
-var lint=setInterval(function(){lw=Math.min(lw+Math.random()*5+1.5,92);lbar.style.width=lw+'%';},50);
-function hideLoader(){
-  clearInterval(lint);lbar.style.width='100%';
-  setTimeout(function(){document.getElementById('loader').classList.add('hide');},500);
-}
-window.addEventListener('load',hideLoader);
-setTimeout(hideLoader,3500);
-
-/* ══ PETALS ══ */
-(function(){
-  var cv=document.getElementById('petal-canvas'),ctx=cv.getContext('2d'),W,H,ps=[];
-  function rsz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
-  window.addEventListener('resize',rsz);rsz();
-  var cols=['rgba(232,130,168,','rgba(247,200,220,','rgba(200,80,120,','rgba(255,180,210,','rgba(220,110,150,'];
-  function mk(){return{x:Math.random()*W,y:-22,vx:(Math.random()-.5)*.9,vy:.5+Math.random()*.95,rot:Math.random()*360,rv:(Math.random()-.5)*1.8,sz:3+Math.random()*9,a:.12+Math.random()*.32,col:cols[Math.floor(Math.random()*cols.length)],st:Math.random()*6.28,sp:.8+Math.random()*1.6,type:Math.random()>.7?'circle':'petal'};}
-  for(var i=0;i<30;i++){var p=mk();p.y=Math.random()*H;ps.push(p);}
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    for(var i=0;i<ps.length;i++){
-      var p=ps[i];p.st+=.009;p.x+=p.vx+Math.sin(p.st)*p.sp*.28;p.y+=p.vy;p.rot+=p.rv;
-      if(p.y>H+30){var n=mk();n.y=-22;ps[i]=n;continue;}
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
-      ctx.globalAlpha=p.a;
-      if(p.type==='circle'){
-        ctx.beginPath();ctx.arc(0,0,p.sz*.5,0,Math.PI*2);
-        ctx.fillStyle=p.col+p.a+')';ctx.fill();
-      } else {
-        ctx.beginPath();ctx.ellipse(0,0,p.sz*.5,p.sz,Math.PI/4.5,0,Math.PI*2);
-        ctx.fillStyle=p.col+p.a+')';ctx.fill();
-      }
-      ctx.globalAlpha=1;ctx.restore();
-    }
-    if(Math.random()<.045&&ps.length<55)ps.push(mk());
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ══ STATE ══ */
-var currentScene=1,musicStarted=false,galleryIdx=0,noCount=0,letterOpened=false,galLock=false;
-
-var storyText="Okayyy, ta sabukichhi 6 April 2026 ratiru arambha hue 🌙✨, jetebele mu tumaku Virthli ra Bollywood night re dekhithili 🎶💃… aaji bi bhuli paruni, kichhi muhurta pain kemiti pura ataki jaithili 😳⏳ aau mo najara khali tuma upare thila 👀❤️ — aau mu bahut khusi thili 😊💖. Tume bahut sundara disuthila, mane bahut hi adhika 🥺✨. Silver color ra chudi pindhithila 🤍💫, aau saree — idk seta saree thila ki kana, kintu purple color ra thila 💜👗, red lipstick 💄💋, dhala bindi ⚪, aau kanare jhumka thila ✨🥰.\n\nIchha thila sedina hi asi sabu kahidebaku 😔💭, kintu pare khojili, bhagya sath delani 🥀. E sabu katha Ali ku kahithili, se kahila \"hold kariba, campus ra ta keuthi na keuthi dekha heba\" 🤝 campus vibes 🏫. Aau sedinu arambha hela kebe na sariba obsession 😭❤️ — tuma pain pagala heigali, sabuthi khali tuma katha bhabibaku lagili 💭✨.\n\nDhire dhire e sabu aahuri badhi chalila 📈💕. Sem sarila, gharaku asili, kintu tuma katha sabubele mane paduthila 🏡💭. Goa jaithiba bele bi 🏖️🌊, mu duita bracelet kinithili — gote mo pakhare achhi aau arata hostel re 🧿✨ (sehi sheep type bracelet ta 🐑💫, kana coincidence thila — kahibi keun coincidence katha kahuchhi 🤭). Bhabithili mo crush puni thare milile taku debi 🎁❤️… setebele tuma na bi janinathili 😅.\n\nAugust ra first week re pherili aau Ali ku message kari kahili \"ID milichhi, khali confirm karibara achhi\" 📱🔍. Charan tharu confirm kali aau tuma bisayare janili 🎉🙌. 16 August re katha hebaku chesta kali — tuma story ra reply dekhi mora jaha phatithila bhai 😅💀. Ta'pare kahili, \"Ali sale bahut dara laguchhi, kemiti katha hebi?\" 2-3 dina se bujhaila 😂🤝. Ta'pare sahasa kari 19 Aug rati 10 tare tuma story jariare message kali 🕙📩 — se rati bhuli paribini, prathama thara nija crush saha tike katha heli 🥰✨. Tike sahasa asila, kintu hold karibaku bhabili. Janili tume Odisha ru, khusi lagila — chala katha ta hela 😊🌿.\n\nTa'pare 27 August re puni story jariare rati 12 tare message kali 🕛💬, sedina hueta sesa thara thila jetebele tume 12:30 AM re soithiba 😂😴. Ali mote ethipain gali die je \"30 min re soijauthiba jhiaku aaji tu rati sara jagauchhu\" hahahaha 🤣🌙.\n\nBahut lamba-lamba chhota-chhota katha achhi kahibaku, jemiti 1 Sep re tumatharu cherry blossom emoji saha \"Good night\" asithila 🌸🌙, 14 Sep ru WhatsApp re katha heba arambha hela 💚📱, 20 September re gote video magili aau tume pathaila… woahhhh sedina bahut bhala thila 🥺🎥✨. ID bi deactivate karithila, se katha ta tumaku jana achhi 🙈😅. Ta'pare asila 5 October jetebele prathama thara call re katha helu — 4 hr 18 minutes 📞🕰️❤️! Seithu share kariba arambha kali, jaha feel kali sabu kahiba arambha kali. 2 Sep re mo crush achhi boli kahithili, aau paradina block ra trauma bi neithili 😅💔. 8 October re tume prathama thara KV visit kalabele dekhithili 👀🏫.\n\nAau ta'pare sabuthu badhia meetup — 16 October sakalara 🌅🤍 — aau eithu arambha hela mo life ra bahut bada turning point ✨🫶. Mo life ku asithibaru satare thankssss 🫂💖🥹.";
-
-var letterText="Dear Tanu..❤️\n\nI spent a long time thinking about what I should write here.\n\nThe truth is, this website isn't really about fancy animations, music, or pretty pictures ✨\n\nIt's about you.\n\nAnd about how unexpectedly important you've become to me. 💕\n\nWhen we first started talking, I never imagined I'd be sitting here making an entire website for someone 😅\n\nYet here I am.\n\nWhat I like most about you isn't just the way you look.\n\nIt's the way you listen. 🥹\n\nThe way you never made me feel judged.\n\nThe way conversations with you feel effortless.\n\nThe way you somehow make ordinary moments feel a little brighter. 🌸\n\nI genuinely enjoy talking to you.\n\nI look forward to your messages.\n\nI smile at things that remind me of you. ❤️\n\nAnd somewhere along the way, I realized that my feelings had become more than everthing.\n\nI'm not asking for perfection.\n\nI'm not asking for promises.\n\nI'm simply asking for a chance. ✨\n\nA chance to know you better.\nA chance to make more memories.\nA chance to see where this story could go.\n\nNo matter what your answer is, I'm grateful that our paths crossed. 💖\n\nBut if your answer happens to be yes...\n\nI think that would make me very, very happy. 🥹❤️\n\n❤️";
-
-var whyCards=[
-  {icon:'🌸',label:'You listened',desc:'Not just heard — you actually listened. That changed everything.'},
-  {icon:'💛',label:'You understood',desc:'Without me having to explain everything twice.'},
-  {icon:'🌙',label:'You stayed',desc:'Even when things got a little complicated.'},
-  {icon:'🕊️',label:'You never judged',desc:'You made it safe to just be myself around you.'},
-  {icon:'✨',label:'You inspired me',desc:'Simply by being exactly who you are.'},
-  {icon:'💫',label:'You made it easy',desc:'Caring about you has been the easiest thing I\'ve ever done.'},
+/* ===== EDIT YOUR DETAILS HERE ===== */
+const MY_NAME = "Vikram..💕";
+const OPEN_AT_MIDNIGHT = false; // true = letters stay locked until 1 January 2027
+const PEOPLE = [
+ {dob:"2005-09-15", name:"Tanuu..💕", photo:"Tanu2.jpeg",
+letter: "Myyyyy dearrrrrr loveeeee... 🥹💗\n\nDekhoooo aapppo hooo badiiiii unexpected... Bhaleee hii tumneeee mujhkoooo reject karrrr diyaaaa hoooo itsss totally fineeee.. 😭😂\n\nMerkooooo stilll tummm kaafi jyadaaa pasandd hooooo... Yeeee saaal khtmmmm hogyaaaa aurrrr sabseeee bhadiyaaa chiiiizzzz issss saaal kiii tummmm hoooo.. 🥹❤️\n\nI really loveeeee youuuuuuu... Mujhseeee 2 saaal badiiiii meriiii dearrrr seniorrrrrr... 🙈💗\n\nJitnaaa bacchaaa khenaa merkooo khelooooo...\nBssss ekkk baar apkeee andarrr vooo feelings ajayeee mereee liyeee tabb too ye bacchaa kaiii baccheee 👉👈😭\n\nHeheehee 😂💗\n\nAparttt frommm ye pyaar vyaaar ....\n\nLitrelyyyyy assss aaa humannn tummm bhtttt pyaaariii insaaaaaaan hoooo yrrrrr .. 🥹🫶\n\nLikeee dill seee kaafi acchiiii.. kyukiii tumneeee mujheee as aaa humannn bhtt achaaa treatttt kiyaaaa haiii likee bhtt kamm samyeee meinnn tumnee merkoo bht bhadiyaa feeel karayaaaaa.. ❤️\n\nAnd honestlyyy, I don't think tumhe kabhi realise bhi hua hoga ki tumhari chhoti chhoti baaton ka mere upar kitna bada impact pada haiii. Kabhi kabhi kisi insaan ko bas thoda sa time dena, uski baat sun lena aur usse achhe se treat karna bhi uske liye bahut maayne rakhta haiii. And tumne mere saath exactly vo kiyaaa. 🥺💗\n\nMaiii isss yearrr agaar kuchhh chijooo seee bharrr ayaaa hu tooo voo sirff tumharii wajhaaa se tanuuu... Idk what future holdsss butttt abbb maii prepare huuu.. kyukiii maiii jisss chijjj se nahii nikall paa rhaa thaa tumharii wajhaaa se unnn chijooo seee freedommm hai merkoooo.. , tooo aageee see maii bhi kaii chijooo ka dhyaaan rakhkeee apnii lifee meinn aage bhadhungaaa.. 🫂❤️\n\nAnd you know whattt, sometimes life mein humein kisi aise insaan ki zarurat hoti hai jo humein indirectly hi sahi, but khud ko dobara samajhne mein help kare. Jo humein realise karaye ki life ek hi situation ya ek hi sadness ke around nahi ruktiii. There is so much more waiting for us. And tumne mere andar vo hope dobara jagayi haiii. ✨🥹\n\nAurrr seniorrrr apkaaa ye ehsaas kabhiii bhooolneee nahiii walaaa maiii 😭\n\nLitrely tumneee merkooo hell se nikalaaa haii bahii isss saal..\n\nYouu areeee reallyyyy aaa greattt humannn being bhaiiii.. 🥹❤️\n\nGeniune soullll i have ever meet...\n\nYepp tanuu... Tumm ek bht badaaa parttt abb meriii lifeee ka hold kartiii.. 💗\n\nLikee tanuuu.. thankssss..\n\nAnd ek baat aurrr, I genuinely hope ki tumhari life mein bhi tumhe utni hi happiness mile jitni tumne unknowingly meri life mein add ki haiii. Tumhare saare dreams poore ho, tumhe life mein har vo opportunity mile jiske liye tum work kar rahi ho, aur tum hamesha apni ye pyaari si smile ke saath khush raho. You deserve all the good things yrrrr. 🧿🌷\n\nI hope aane wala saal tumhare liye naye experiences, beautiful memories, endless laughter aur lots of success lekar aaye. Aur haannn, apna khayal rakhna bhi seekhnaaa, hamesha dusron ke liye achha karte karte khud ko ignore mat kar denaaa. 🫶✨\n\nMereee yee saalll bhtt achaa janee walaa abb Bina kisi tension orrr regret kee ..\n\nMaii ab uss ek sadness ke loop see bhaar aa chukaa huuu.. 🥹❤️‍🩹\n\nAnd honestly, iss saal ke end par mere paas tumhare liye bas gratitude haiii. Jo bhi hua, jaisa bhi hua, I'm genuinely glad ki tum meri life mein aayiii. I don't know future mein kya hoga, humari bonding kis direction mein jaayegi, but I really hope ki hum aise hi achhe se connected rahein. No matter what, tumhare liye mere dil mein hamesha respect aur ek special place rahegi. 💗\n\nSooo wishing youu aa veryyy Happy New yearrr.. tooo unexpected girlll senttt byy universeeee dearest Tanuuuu.. 💗🫶🎀\n\nMay this year bring you everything your heart wishes forrr. Keep smiling, keep shining and keep being the beautiful soul that you areee. And haannn, agar kabhi ye bacchaa yaad aaye tooo ek baar bula lenaaa. Hehehehe 🙈😂\n\nLots and lots of loveee to youuu, my dearest seniorrrrr. 🫂💗✨\n\nHAPPY NEW YEARRRR TANUUUUU!!! 🎀🥂❤️"
+, secret:"Tumm bhttt jyadaaa importanceee rakhtiii hoo merii lifeee meinn mai express nahi kar pataa kitni imp importance rakhtii ho tanuu i can worship youu 💕."},
+ {dob:"2005-11-10", name:"Minty Jamun..❤️", photo:"Basu.jpeg",
+letter: "Mintyyyyyy jamunnn... 😭💗\n\nKyaaaa kheneee bhaiii apppp kyaaaaaa tagdiii filmmmm hooo aaaappp... 🤣🤣\n\nDekhooooo jyadaaa dinnnn se tooo nahiii jaaaaantaa apkooo butttt aaappp bhaiii bhagwaannn kooo bhii haath judwaaa dogiiii... 🙏😂\n\nFirst offf allll..\n\nSabseee bhadiyaaa majeee walaaa insaaannn jooo maineee dekhaaa bhaiii aaap topp prr bethii usmeee.. 🏆😭\n\nPheleee dinnn jabbb dekhaa kitniii shyyyy laggg rhiii thiii..\n\nPhirrr too bhaiii sahi see bateee chaluuu huiiii.. 🤣🤣\n\nPhirrr ptaaa chaalllaaaa yeee toooo alaaggg hi planetttt kiii haiiii .. 👽😂\n\nDekhooo bee honest youuuu aree suchh a puresttt soullll..\n\nAappp dilll kiii bhttt jyadaaa achiii haii basuuu...diii.. 🥹❤️\n\nApkoo nahii pta butt apnee anzaane meinn meri kafiii helppp kiii..\n\nAnd honestlyyy, kabhi kabhi life mein kuch log aise milte hain jo bina kuch special kiye bhi apne aas paas ka environment achha bana dete hain. Aap bhi unhi logon mein se hooo. Aapke saath baithna, random baatein karna, hasna aur faltu ki bakchodi karna bhi ek alag hi experience haiii. 😂💗\n\nI will always stand forrr youuu... Kabhii koii jarurat padee kisii bhi chijjj meinn sirff ek calll door rahungaa..\n\nApkoo kabhii kisi ne bolaa hoo ya na bolaa butt Yepp maii ek inspiration letaaa hu aapsee ki situation kaiseee bhiii rahee maa kaa bhosdaa bolkeee movee onnn hoo jaooo 🤣🤣\n\nHehehehe, but seriously diii, aapki ye quality kaafi achhi lagti hai ki aap situations ko itna seriously lekar apni happiness kharab nahi karti. Life mein problems toh aati rahengi, but unke beech mein khud ko sambhalna aur smile karte rehna bhi ek art haiii. Aur ye art aapse seekhne layak haiii. 😂✨\n\nInn serious appp kaa jo caring natureeee haiii merkoo kaafi pasand hai i personaly feel.. jab meri tabiyat khrab huii thii apnee satishhhh seee mediciness leleee jakeee kaii baar kahaa thaa butt maii hii dheet thaa ..\n\nHehhehe\n\nAnd honestly diii, ye chhoti chhoti cheezein hi toh kisi insaan ko special banati hain. Aapka kisi ki tabiyat pooch lena, baar baar care karna, kisi ko kuch samjhana ya bas apne tareeke se concern show karna... ye sab cheezein notice hoti hain bhaiii. Ho sakta hai aapke liye ye normal ho, but saamne wale ke liye ye bahut matter karti hain. 🥹🫂\n\nJoo bhiii huaaa buttt yeaaa aaap donoooo tanu aur apneee meraaaa yeee saal bhttt unexpectedly bhttttttttt achaaaa endd feel karayaaa..\n\nAnd I genuinely hope ki aane wale time mein bhi hum aise hi random moments create karte rahein. Kabhi hasi mazaak, kabhi serious talks, kabhi ek dusre ki khichaai aur kabhi zarurat padne par ek dusre ke saath khade rehnaaa. Aise hi toh achhi memories banti hain naaa. 🥹❤️\n\nBasuuu diii, aap hamesha aise hi rehnaaa. Apni ye crazy personality, caring nature aur zabardast sense of humour kabhi mat change karnaaa. I hope aapko life mein bahut saari happiness, success aur vo sab kuch mile jo aap deserve karti hooo. Hamesha khush raho, healthy raho aur apne aas paas ke logon ko aise hi hasaati raho. 🌻🧿\n\nAur haannn, kabhi bhi kisi bhi cheez ki zarurat ho toh please hesitate mat karna. Ye chhota bhai hamesha available rahegaaa. 🫶\n\nWishing youuuuu very veryyy Happy New yearrr basuuu diii 🎉💗\n\nMay this new year bring you endless happiness, amazing opportunities, beautiful memories and countless reasons to smileee. Thank you for making the ending of this year so unexpectedly beautiful. 🥂✨\n\nStay crazyyy, stay happyyy and keep rockinggg Basuuu diiiii! 😭🤣💗"
+, secret:"I am so glad I know you."},
+ {dob:"2007-08-13", name:"Mahimaaa..💕", photo:"Mahi.jpeg",
+letter: "Okeyyy soo thisss letter iss for my best twooss of myy lifeee.. 🫶💗🥹\n\nSabsee puranaa relationship jooo meraa hai voo haiii tum dono kee saath mereee oldesttt friendsss.. 🥹❤️ And honestlyyy, I feel soo lucky ki lifeee mein tum dono jaisiii log mileee. Kuch relationships aise hote hain jinke liye words kabhiii enough nahiii hoteee, and tum dono mere liye unhi mein se hooo. 🫂💗\n\nThis letter is for youuu Mahimaaa.. 💗🙈\n\nYouuu aree thee goateed sisterrr eveerrr bhaiii.. 😭🫶\n\nKissss kismmm ki bhadiyaa insaaan hoo bhaiiii aaappp.. 🥹❤️ Litrely starting daysss meinnn thaa thodaa shyy jab tum donoo yhaa naye naye aayee thee too teraa bhaiii too meraa kafii bhadiyaa bestt friend bnaaa.. tujhsee itniii baat nahii hotii thi butt Yepp jabb honaa startt huiiii.. , masttt insaaan nikliii bhaiii aaappp.. 😂💗\n\nAnd dheere dheere ptaa hi nahi chalaa kab tum itniii achhiii friend bann gayiii. Kabhi kabhi naaa, kuch log life mein achanak se aate hain aur phir itne important ho jaate hain ki unke bina apni life imagine karna bhi ajeeb lagta haiii. You are literally one of those people bhennn. 🫂🥹\n\nThanksss aa lotttt bhaiii meriii thodii mentallll health theek karnee meinnn .. , merkoo kahii jaghaa guidee karnee meinn samjhaneee meinnn , ptaa nahii bhaiii achanaakkk jooo kisiii see sharee nahii karr payaa voo tujhseee kardiyaa bhenn.. 🥺❤️\n\nAnd I really mean it when I say thank youuu. Har kisi ke saamne apni baatein rakhna easy nahi hota, har kisi ke saamne apna vulnerable side dikhana bhi easy nahi hota. But somehow tere saath vo comfort feel huaaa. Thank you for listening to my random baatein, understanding my situations, kabhi samjhanaaa, kabhi daant denaaa aur kabhi bas meri baatein sun lenaaa. It genuinely means a lotttt to meee. 🫶🥹\n\nEkk positive frequency tooo rakhtiii aaappp.. , esse hiii rhenaa bhaiii hamesha... 🌻✨💗\n\nKabhi apni ye smile aur positive nature change mat karnaaa. Hamesha aise hi khush rehna, apne dreams achieve karna aur life mein jo bhi chahti hai vo sab paanaaa. You genuinely deserve all the happiness, success, love and good things in this worlddd. And I hope life tere saath hamesha utni hi achhiii rahe jitni tu dusron ke liye achhiii haiii. 🧿❤️\n\nIsss saaal too apnee bhtt badaa yogdaan diyaa meriii lifeee meinnnn, i really thanks toooo youuu bhaiiiii , itneee jyadaa moment tooo nahi bnayaa teree saathhh buttt jitneee haiii kaafi haiii 🤧,\n\nAnd honestlyyy, moments ki quantity se zyada unki value matter karti haiii. Zaroori nahi hota ki kisi ke saath hazaar memories ho tabhi vo person special ho. Kabhi kabhi kuch chhoti chhoti conversations, random laughs, unexpected talks aur thode se moments bhi dil ke bahut close ho jaate hain. And tere saath jo bhi memories hain, I will always cherish themmm. I hope aane wale time mein hum aur bhi bahut saari memories banayengeee, aur ye friendship aur strong hoti jaayegiii. 🥹📸💗\n\nBas ek baat yaad rakhna bhennn, life mein kabhi bhi kuch bhi ho, khushi ho ya sadness, koi problem ho ya bas mann ki random baat share karni ho, you can always count on me. Har baar sab kuch akele handle karna zaroori nahi hota. Kabhi kabhi kisi apne ko call kar lena bhi enough hota haiii. 🫂❤️\n\nKabhiii terkooo meriii jaruratttt padeee tooo bsss ekkk calll milaa denaaaa.. I will be alwaysss theree forrr youuu 🫶💗\n\nAnd I really hope ki humari ye bonding kabhi change na hooo. Chahe aage life mein kitne bhi changes aayein, kitne bhi naye log milein, kitni bhi busy life ho jaaye, I hope hum ek dusre ke liye hamesha aise hi available rahein. Keep growing, keep shining and keep being the amazing person you areee. 🌷✨\n\nOnce againnn, thank youuu for being youuu, for being such a wonderful human and for becoming such an important part of my lifeee. I genuinely wish ki tere life ke saare sad chapters jaldi khatam ho aur aage sirf happiness, peace aur beautiful surprises hi aayeinnn. 🥹🧿💕\n\nWishing youuu veryyy Happy New year Mahimaaaaa 🫶🙈🎉\n\nMay this new year bring you endless happiness, lots of success, good health, beautiful memories and all the things you've been wishing forrr. I hope this year treats you amazingly well and gives you countless reasons to smileee. 🥂✨❤️\n\nStay the same crazy, positive, caring and beautiful soul bhennn. Lots and lots of loveee. 🫂💗\n\nOnce again, Happy New Yearrrr Mahimaaaaa! 😭🫶🎀"
+, secret:"Never stop smiling."},
+ {dob:"2006-05-15", name:"Himanshuuu..❤️", photo:"Bittu.jpeg", letter:"Ptaa nahii bhaii teree liyee kuchh likhnee ka sochh hi nahii paaa \n\n butttt i reallllyyyyyy loveeee uuuu bhaiiii kuchhh expresss nahiiii karr paar rha buttttt sachmeee bhttt badaaaaa placeee haiii mereee dilll meinn bittttuuuu tereeeee .. shadiii karle  mujhse bhenklodeee \n\n mjak nahi sach khe rhaa hu bhaga ke lejayunga terko \n\n bhooooooooooott jyadaaaa pyaaar kartaaa hu tujhseeee \n\n aurrr tereee 2 anmol rataan se tooo aurrr jyadaaaa 💕, happpyy newwwww myyyy bestttt friendddd sharmaaaa jiiii loveeeeee youuuuuuuuuuuuuuuuu ummmmhaaaaaaa leee kissesss leeee ❤️", secret:"You are one of my favourite people."}
 ];
-
-var faqData=[
-{q:'Agar main kabhi chup ho jaun ya ek din bilkul baat na karun, toh tum bina guilt-trip ya narazgi ke us space ko kaise handle karoge?',a:'Sach kahu to mujhe tumhara silent hona pasand nahi hai , mai jab bhi hmare beach kuch essa hoga jisse tum silent ho jaogi.. too mai hazar puchne ko ready hu ki kya hua aur mai ye puchne se bilkul bhi nahi thakunga.. baar puchna tumko thoda irritate kar sakta hai.. but i commit ki yaar tum ek din poora baat bhi nahi karogi vo bhi fine hai. relation ship mein freedom hoti aur mai chata hu tum mere around safe comfort feel karo vo adat wala comfort nahi vo presence wala comfort jo mai feel karta hu.. agar tum khudse 2 step space logi to silently 2 step aage bhad jaunga.. tum nraaz houngiii too mai tumhee mnayunga bhaii bina thakee kitna bhi nraaz rahogi maii mnayungaaa.. aur i beleive mai ye kar sakta hu.. mai iski gurantee de sakta hu ki tum chup ho jaogii mai silently rahunga tumhare pass..'},
-
-{q:'Jab meri overthinking trigger hogi aur main detach hone lagungi, toh tum mujhe force karne ya defend karne ke bajay kya karoge?',a:'Tumhari overthinking trigger hone par i will overexplainnn.. maiii vo har ek chij samjhayungaa jo bhi tum overthink kar rhi hogiii har ek chij matlb har ek chijj.. tum kuch nahi bhi bologi to i will figure out ki tum kya overthing kar rhi hoo kyu kar rhi ho mai bht gentely iss situation koo sambhalungaa.. even tumm detach bhi hona chahungii to tum iss chij ke liye bhi har ek sec free hoo.. tumhe jab bhi thoda sa bhi pressure up feel ho tum bss mujhe aake khenaa..'},
-
-{q:'Kya tum meri "no" aur meri boundaries ko bina convince kiye ya secret/label ki zid kiye accept kar paoge?',a:'meree the only thing whichhh is abosulutelyyyy imp vo hai tumhara stayy karna, too meri taraff se tumhari no tumahri boundriess sabki respectt hai tanu.. har chij ki respect haii..'},
-
-{q:'Jab hamare beech koi misunderstanding ya conflict hoga, toh tum mujhe shant karane ke liye bade vaade karoge ya sach mein sunoge?',a:'maine kabhi kuch fake nhi kiyaa sari chijee meri taraf se genuine aur gentle thi hai aur rhegi .. orr jaisa mainee khaa mai hameshaa overexplainnnn karne ko ready hu har ek choti se leke choti chijj'},
-
-{q:'Agar kabhi kisi wajah se hamara saath chalna mushkil ho jaye ya end ho jaye, toh tum meri vulnerability ko kisi ke saamne ya mere khilaaf use nahi karoge — iski kya guarantee hai?',a:'maine kabhi kuch fake nhi kiyaa sari chijee meri taraf se genuine aur gentle thi hai aur rhegi .. orr jaisa mainee khaa mai hameshaa overexplainnnn karne ko ready hu har ek choti se leke choti chijj'},
-
-{q:'Kya tum sach mein as-it-is bina kisi commitment ke rehne ke liye khush ho, ya andar-hi-andar is umeed mein ho ki main ek din "haan" bol dungi?',a:'maii iskii har chij ki gurantee deta huu even mai apne kuch bhi essa jisse tumhe laga ki ye chij kabhi aapke against use ho sakti hai .. uss chij aap udhar merko bolna or i will vanish that thing ..'},
-
-{q:'Jab tumhari apni zindagi, padhai, ya stress heavy hoga, tab bhi kya tumhari presence itni hi steady rahegi jitni abhi hai?',a:'sirf ek Haannn seee bss merekoo bht releiff feel hoga tanu.. otherwisee jaisee mai har baar kheta hu yrrr jinn logoo ke liyee mujhe chije karni hotii hai mai karta hu bina kuch return mein expect kiyaaa .. tumharaa haan mujheee jindaaa rakhega yrr mujhee sachmee mein tumhariiii presencee ki kafi need hai tumhh sambhal rhi ho merko kaafi tumhe pta bhi nahi'},
-
-{q:'Agar main apna dar ya kamzori share karun aur tumhe lage ki main "bhot zyada" ho rahi hoon, toh tum door nahi bhaagoge na?',a:'yeee casee banii nahiii saktaa tanuu ki maiii tumse kabhi step backk karuuu.. maiii to hazaro ke beach khe saktaa hu kiii tanu meriii haii.. step back ka swaal hi nhi uthta'}
-];
-
-
-
-var galCaptions=['This smile 💕','My favourite photo ❤️','Too beautiful 🌸','How are you this cute? 💕'];
-var noMessages=['Are you sure? 🥺','Think again ❤️','My code worked really hard for this 😭','Last chance? 💕','Please 🥹','That button is broken, try the other one 💕','Wrong button, love 😅','The YES button is right there 👀'];
-
-/* ══ SCENE NAVIGATION ══ */
-function updateProgress(n){
-  document.querySelectorAll('.pdot').forEach(function(d,i){
-    d.className='pdot'+(i<n-1?' done':i===n-1?' current':'');
-  });
+/* ================================== */
+const $ = id => document.getElementById(id);
+const NEW_YEAR = new Date(2027, 0, 1);
+function openLetter(){
+  const v = $("dob").value, p = PEOPLE.find(x => x.dob === v);
+  if(!p){ $("msg").textContent = v ? "No letter found for that date. Please check it." : "Please choose your date of birth first."; return; }
+  if(OPEN_AT_MIDNIGHT && new Date() < NEW_YEAR){ $("msg").textContent = "Not yet! Your letter opens at midnight on New Year."; return; }
+  $("bg").style.backgroundImage = p.photo ? 'url("' + p.photo + '")' : "";
+  $("bg").style.opacity = p.photo ? 1 : 0;
+  $("pic").textContent = "🌸";
+  if(p.photo){ const i = new Image(); i.src = p.photo; i.alt = p.name; $("pic").replaceChildren(i); }
+  $("title").textContent = "Happy New Year";
+  $("cap").textContent = p.name;
+  $("dear").textContent = "Dear " + p.name + ",";
+  $("text").textContent = p.letter;
+  $("sign").textContent = "With love, " + MY_NAME;
+  $("secret").textContent = p.secret;
+  $("secret").hidden = true;
+    $("gate").hidden = true; $("view").hidden = false; scrollTo(0,0);
 }
+$("open").onclick = openLetter;
+$("dob").onkeydown = e => { if(e.key === "Enter") openLetter(); };
+$("env").onclick = () => $("secret").hidden = !$("secret").hidden;
+$("back").onclick = () => { $("bg").style.opacity = 0; $("view").hidden = true; $("gate").hidden = false; $("dob").value = ""; $("msg").textContent = ""; scrollTo(0,0); };
 
-window.goTo=function(n){
-  if(n===currentScene)return;
-  var prev=document.getElementById('scene'+currentScene);
-  var next=document.getElementById('scene'+n);
-  prev.classList.add('exit');
-  prev.classList.remove('active');
-  setTimeout(function(){
-    prev.classList.remove('exit');
-    next.classList.add('active');
-    currentScene=n;
-    updateProgress(n);
-    onSceneEnter(n);
-  },300);
-  startMusic();
-};
-
-function onSceneEnter(n){
-  if(n===2)startPhotoReveal();
-  if(n===3)startTypewriter();
-  if(n===4)startWhyCards();
-  if(n===5)initGallery();
-  if(n===6)buildFaq();
-  if(n===7)buildLetter();
-}
-
-/* ══ RIPPLE ══ */
-window.addRipple=function(e,btn){
-  var r=document.createElement('span');r.className='ripple';
-  var rect=btn.getBoundingClientRect();
-  var size=Math.max(rect.width,rect.height)*2;
-  r.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(e.clientX-rect.left-size/2)+'px;top:'+(e.clientY-rect.top-size/2)+'px';
-  btn.style.position='relative';btn.style.overflow='hidden';
-  btn.appendChild(r);setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r);},650);
-};
-
-/* ══ MUSIC ══ */
-var audio=document.getElementById('bg-music');
-audio.volume=1.00;
-function startMusic(){
-  if(musicStarted)return;
-  musicStarted=true;
-  audio.play().then(function(){
-    document.getElementById('music-widget').classList.add('visible');
-  }).catch(function(){});
-}
-window.toggleMute=function(){
-  audio.muted=!audio.muted;
-  document.getElementById('mute-btn').textContent=audio.muted?'🔇':'🔊';
-};
-window.setVolume=function(v){
-  audio.volume=parseFloat(v);audio.muted=false;
-  document.getElementById('mute-btn').textContent='🔊';
-};
-
-/* ══ S1: PASSWORD ══ */
-var correctPW;
-function normPW(s){return s.toLowerCase().replace(/[,\-\/.]/g,' ').replace(/\s+/g,' ').trim();}
-correctPW=['15 September 2005','15 Sep 2005','15Sep2005','September 15 2005','15/09/2005','15/9/2005','2005-09-15'].map(normPW);
-
-window.checkPassword=function(){
-  var val=normPW(document.getElementById('pw-input').value);
-  if(correctPW.indexOf(val)!==-1){
-    unlockAnim();
-  } else {
-    var err=document.getElementById('pw-error');
-    var msgs=["That's not quite right, love 🥺","Hmm… try again? 💕","Are you sure that's you? 🥹","Not quite… one more try 💗"];
-    err.textContent=msgs[Math.floor(Math.random()*msgs.length)];
-    err.classList.add('show');
-    var inp=document.getElementById('pw-input');
-    inp.style.borderColor='rgba(220,80,100,0.5)';
-    inp.style.animation='shake .4s ease';
-    setTimeout(function(){inp.style.animation='';inp.style.borderColor='';},500);
+const c = $("petals"), g = c.getContext("2d");
+const size = () => { c.width = innerWidth; c.height = innerHeight; };
+addEventListener("resize", size); size();
+const petals = Array.from({length:32}, () => ({x:Math.random(), y:Math.random(), s:5+Math.random()*8, v:.0006+Math.random()*.001, t:Math.random()*6}));
+(function draw(){
+  g.clearRect(0,0,c.width,c.height);
+  g.fillStyle = "rgba(232,160,180,.4)";
+  for(const p of petals){
+    p.y = (p.y + p.v) % 1.05; p.t += .012;
+    g.beginPath();
+    g.ellipse(p.x*c.width + Math.sin(p.t)*30, p.y*c.height - 10, p.s*.6, p.s, p.t, 0, 7);
+    g.fill();
   }
-};
-window.clearPwError=function(){document.getElementById('pw-error').classList.remove('show');};
-
-function unlockAnim(){
-  startMusic();
-  for(var i=0;i<24;i++){(function(ii){setTimeout(function(){spawnSparkle(window.innerWidth/2,window.innerHeight/2);},ii*50);})(i);}
-  fireworks(window.innerWidth/2,window.innerHeight*.45);
-  setTimeout(function(){goTo(2);},1100);
-}
-document.getElementById('pw-input').addEventListener('focus',startMusic);
-
-/* ══ S2: PHOTO REVEAL ══ */
-function startPhotoReveal(){
-  setTimeout(function(){
-    var btn=document.getElementById('s2-btn');
-    btn.style.transition='opacity .65s ease';
-    btn.style.opacity='1';btn.style.pointerEvents='all';
-  },2600);
-}
-
-/* ══ S3: TYPEWRITER ══ */
-function startTypewriter(){
-  var el=document.getElementById('typewriter-text');
-  var raw=storyText.replace(/\[STORY_TEXT_HERE\]/,'').replace(/^\n+|\n+$/g,'');
-  el.innerHTML='<span class="cursor-blink"></span>';
-  var i=0,cursor=el.querySelector('.cursor-blink');
-  function type(){
-    if(i<raw.length){
-      el.insertBefore(document.createTextNode(raw[i]),cursor);
-      i++;
-      var delay=raw[i-1]==='\n'?110:22+Math.random()*16;
-      setTimeout(type,delay);
-    } else {
-      cursor.style.display='none';
-      var btn=document.getElementById('s3-btn');
-      btn.style.transition='opacity .65s ease';
-      btn.style.opacity='1';btn.style.pointerEvents='all';
-    }
-  }
-  setTimeout(type,350);
-}
-
-/* ══ S4: WHY CARDS ══ */
-function startWhyCards(){
-  var grid=document.getElementById('why-cards');
-  grid.innerHTML='';
-  whyCards.forEach(function(c,i){
-    var el=document.createElement('div');
-    el.className='why-card';
-    el.innerHTML='<span class="why-icon">'+c.icon+'</span><div class="why-label">'+c.label+'</div><div class="why-desc">'+c.desc+'</div>';
-    el.addEventListener('touchstart',function(){el.style.transform='scale(0.96)';},{passive:true});
-    el.addEventListener('touchend',function(){el.style.transform='';},{passive:true});
-    grid.appendChild(el);
-    setTimeout(function(){el.classList.add('appear');},100+i*140);
-  });
-  setTimeout(function(){
-    var btn=document.getElementById('s4-btn');
-    btn.style.transition='opacity .65s ease';
-    btn.style.opacity='1';btn.style.pointerEvents='all';
-  },100+whyCards.length*140+380);
-}
-
-/* ══ S5: GALLERY ══ */
-function initGallery(){
-  var wrap=document.getElementById('gallery-wrap'),startX=0,startY=0;
-  wrap.addEventListener('touchstart',function(e){startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
-  wrap.addEventListener('touchend',function(e){
-    if(galLock)return;
-    var dx=e.changedTouches[0].clientX-startX;
-    var dy=Math.abs(e.changedTouches[0].clientY-startY);
-    if(Math.abs(dx)>44&&dy<60){dx>0?galPrev():galNext();}
-  },{passive:true});
-}
-
-window.galGoTo=function(n){
-  if(galLock)return;galLock=true;
-  document.getElementById('gi'+galleryIdx).classList.remove('active');
-  document.querySelectorAll('.dot')[galleryIdx].classList.remove('active');
-  galleryIdx=(n+4)%4;
-  document.getElementById('gi'+galleryIdx).classList.add('active');
-  document.querySelectorAll('.dot')[galleryIdx].classList.add('active');
-  var cap=document.getElementById('gallery-caption');
-  cap.classList.add('fade');
-  setTimeout(function(){
-    cap.textContent=galCaptions[galleryIdx];
-    cap.classList.remove('fade');
-    galLock=false;
-  },240);
-};
-window.galNext=function(){galGoTo(galleryIdx+1);};
-window.galPrev=function(){galGoTo(galleryIdx-1);};
-
-/* ══ S6: FAQ ══ */
-function buildFaq(){
-  var list=document.getElementById('faq-list');
-  if(list.children.length)return;
-  faqData.forEach(function(f,i){
-    var item=document.createElement('div');item.className='faq-item';
-    item.innerHTML='<div class="faq-q"><span class="faq-q-text">'+f.q+'</span><span class="faq-chevron">▾</span></div>'
-      +'<div class="faq-a"><div class="faq-a-inner">'+f.a+'</div></div>';
-    item.querySelector('.faq-q').addEventListener('click',function(){toggleFaqItem(item);});
-    list.appendChild(item);
-  });
-}
-function toggleFaqItem(item){
-  var isOpen=item.classList.contains('open');
-  document.querySelectorAll('.faq-item').forEach(function(el){el.classList.remove('open');});
-  if(!isOpen)item.classList.add('open');
-}
-
-/* ══ S7: LETTER ══ */
-function buildLetter(){
-  var body=document.getElementById('letter-body');
-  var text=letterText.replace(/\[LETTER_TEXT_HERE\]/,'').replace(/\n+$/,'');
-  body.innerHTML=text.split('\n\n').filter(function(p){return p.trim();}).map(function(p){return '<p>'+p.replace(/\n/g,'<br>')+'</p>';}).join('');
-}
-window.openLetter=function(){
-  if(letterOpened)return;
-  letterOpened=true;
-  var outer=document.getElementById('envelope-outer');
-  outer.classList.add('open');
-  for(var i=0;i<14;i++){(function(ii){setTimeout(function(){spawnSparkle(window.innerWidth/2,window.innerHeight*.4);},ii*65);})(i);}
-  setTimeout(function(){
-    outer.style.display='none';
-    var lw=document.getElementById('letter-wrap');
-    lw.classList.add('show');
-    setTimeout(function(){
-      var btn=document.getElementById('s7-btn');
-      btn.style.transition='opacity .65s ease';
-      btn.style.opacity='1';btn.style.pointerEvents='all';
-    },500);
-  },800);
-};
-
-/* ══ S8: PROPOSAL ══ */
-window.runAway=function(){
-  noCount++;
-  document.getElementById('no-msg').textContent=noMessages[Math.min(noCount-1,noMessages.length-1)];
-  var btn=document.getElementById('btn-no');
-  var card=btn.closest('.proposal-card');
-  var cr=card.getBoundingClientRect(),br=btn.getBoundingClientRect();
-  var maxX=(cr.width-br.width)/2-10;
-  var maxY=55;
-  var nx=(Math.random()-.5)*maxX*2;
-  var ny=(Math.random()-.5)*maxY*2;
-  btn.style.transition='transform .25s cubic-bezier(.34,1.56,.64,1)';
-  btn.style.transform='translate('+nx+'px,'+ny+'px)';
-  if(noCount>5){btn.style.fontSize=Math.max(9,16-noCount)+'px';}
-  if(noCount>8){btn.style.opacity=Math.max(0.2,1-(noCount-8)*.1).toString();}
-};
-
-window.sayYes=function(){
-  startMusic();
-  document.getElementById('celebration').classList.add('show');
-  document.getElementById('scene8').style.visibility='hidden';
-  document.getElementById('progress').style.visibility='hidden';
-  document.getElementById('bg').play();
-  launchConfetti();
-  ['cm0','cm1','cm2','cm3'].forEach(function(id,i){
-    setTimeout(function(){document.getElementById(id).classList.add('appear');},350+i*620);
-  });
-  for(var i=0;i<40;i++){
-    (function(ii){setTimeout(function(){spawnSparkle(Math.random()*window.innerWidth,Math.random()*window.innerHeight);},ii*90);})(i);
-  }
-  fireworks(window.innerWidth*.3,window.innerHeight*.3);
-  setTimeout(function(){fireworks(window.innerWidth*.7,window.innerHeight*.4);},400);
-  setTimeout(function(){fireworks(window.innerWidth*.5,window.innerHeight*.25);},800);
-};
-
-/* ══ CONFETTI ══ */
-function launchConfetti(){
-  var canvas=document.getElementById('confetti-canvas'),ctx=canvas.getContext('2d');
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  var pieces=[],colors=['#e8a0b4','#c9607a','#f07098','#f7e0e8','#ffb3d1','#ff80ab','#fff','#ffd6e8'];
-  var emojis=['💕','❤️','✨','🌸','💖','🥹','💗','💞'];
-  for(var i=0;i<140;i++){
-    pieces.push({
-      x:Math.random()*canvas.width,y:-30-Math.random()*canvas.height,
-      w:4+Math.random()*9,h:3+Math.random()*7,
-      color:colors[Math.floor(Math.random()*colors.length)],
-      speed:1.8+Math.random()*3.8,rot:Math.random()*Math.PI*2,
-      rotSpeed:(Math.random()-.5)*.14,drift:(Math.random()-.5)*1.6,
-      emoji:Math.random()>.65?emojis[Math.floor(Math.random()*emojis.length)]:null,
-      wobble:Math.random()*6.28,wobbleSpeed:.02+Math.random()*.04,
-    });
-  }
-  var frame=0;
-  function draw(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    pieces.forEach(function(p){
-      p.wobble+=p.wobbleSpeed;p.y+=p.speed;
-      p.x+=p.drift+Math.sin(p.wobble)*.6;
-      p.rot+=p.rotSpeed;
-      if(p.y>canvas.height+30){p.y=-30;p.x=Math.random()*canvas.width;}
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-      if(p.emoji){ctx.font='17px serif';ctx.fillText(p.emoji,-8,8);}
-      else{ctx.fillStyle=p.color;ctx.globalAlpha=.85;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);}
-      ctx.restore();ctx.globalAlpha=1;
-    });
-    frame++;if(frame<400)requestAnimationFrame(draw);
-  }
-  draw();
-}
-
-/* ══ FIREWORKS ══ */
-var fwcols=['#f7b8c8','#e8a0b4','#c9607a','#ffe0f0','#ff80ab','#ffd6e8','#ffffff'];
-function fireworks(ox,oy){
-  for(var i=0;i<44;i++){
-    var sp=document.createElement('div');sp.className='fw-spark';
-    var a=Math.random()*Math.PI*2,r=55+Math.random()*110;
-    var size=3+Math.random()*5;
-    sp.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+size+'px;height:'+size+'px;background:'+fwcols[Math.floor(Math.random()*fwcols.length)]+';border-radius:50%;--dx:'+Math.cos(a)*r+'px;--dy:'+Math.sin(a)*r+'px;--t:'+(0.45+Math.random()*.7)+'s';
-    document.body.appendChild(sp);
-    setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},1200);
-  }
-}
-
-/* ══ SPARKLES ══ */
-var sparkEmojis=['✨','💫','🌟','💕','❤️','🌸','💖','🌺','⭐'];
-function spawnSparkle(x,y){
-  var el=document.createElement('div');el.className='sparkle-dot';
-  el.textContent=sparkEmojis[Math.floor(Math.random()*sparkEmojis.length)];
-  var ox=(Math.random()-.5)*70,oy=(Math.random()-.5)*70;
-  el.style.cssText='left:'+(x+ox)+'px;top:'+(y+oy)+'px;font-size:'+(12+Math.random()*10)+'px;--r:'+(Math.random()*20-10)+'deg;--r2:'+(Math.random()*30-15)+'deg;animation-duration:'+(1+Math.random()*.4)+'s';
-  document.body.appendChild(el);
-  setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},1500);
-}
-
-/* ══ TOUCH RIPPLES ON WHOLE SCREEN ══ */
-document.addEventListener('touchstart',function(e){
-  if(e.target.closest('button,input'))return;
-  var touch=e.touches[0];
-  spawnSparkle(touch.clientX,touch.clientY);
-},{passive:true});
-
-/* ══ INIT ══ */
-updateProgress(1);
-
+  requestAnimationFrame(draw);
 })();
 </script>
 </body>
